@@ -25,28 +25,26 @@ jobs:
           config_version=5
 
           [application]
-          config/name="Mahalle Marketi"
+          config/name="Teknik Direktör"
           run/main_scene="res://Main.tscn"
           config/features=PackedStringArray("4.4", "Mobile")
 
           [autoload]
-          Metin="*res://scripts/Metin.gd"
+          Veri="*res://scripts/Veri.gd"
           Oyun="*res://scripts/Oyun.gd"
 
           [display]
-          window/size/viewport_width=1280
-          window/size/viewport_height=720
+          window/size/viewport_width=720
+          window/size/viewport_height=1280
           window/stretch/mode="canvas_items"
           window/stretch/aspect="expand"
-          window/handheld/orientation=0
+          window/handheld/orientation=1
 
           [input_devices]
           pointing/emulate_touch_from_mouse=true
 
           [rendering]
           renderer/rendering_method="mobile"
-          renderer/rendering_method.mobile="mobile"
-          textures/vram_compression/import_etc2_astc=true
           __SON__
           cat > Main.tscn <<'__SON__'
           [gd_scene load_steps=2 format=3]
@@ -67,100 +65,105 @@ jobs:
           export_filter="all_resources"
           include_filter=""
           exclude_filter=""
-          export_path="build/mahalle-marketi.apk"
+          export_path="build/teknik-direktor.apk"
 
           [preset.0.options]
 
           gradle_build/use_gradle_build=false
           architectures/armeabi-v7a=true
           architectures/arm64-v8a=true
-          architectures/x86=false
-          architectures/x86_64=false
           version/code=1
           version/name="1.0.0"
-          package/unique_name="com.mahalle.marketi"
-          package/name="Mahalle Marketi"
+          package/unique_name="com.teknik.direktor"
+          package/name="Teknik Direktör"
           package/signed=true
           screen/immersive_mode=true
           permissions/internet=false
           __SON__
 
-      - name: Metin.gd
+      - name: Veri.gd
         run: |
-          cat > scripts/Metin.gd <<'__SON__'
+          cat > scripts/Veri.gd <<'__SON__'
           extends Node
 
-          func para(deger: float) -> String:
-              var tam: int = int(round(deger))
-              var eksi: bool = tam < 0
-              var metin: String = str(abs(tam))
-              var sonuc: String = ""
-              var sayac: int = 0
-              for i in range(metin.length() - 1, -1, -1):
-                  sonuc = metin[i] + sonuc
-                  sayac += 1
-                  if sayac % 3 == 0 and i > 0:
-                      sonuc = "." + sonuc
-              return ("-" if eksi else "") + "₺" + sonuc
-
-          func yuzde(oran: float) -> String:
-              return "%" + str(int(round(oran * 100.0)))
-
-          func sira(sayi: int) -> String:
-              return str(sayi) + "."
-
-          func gun_sonu_basligi(gun: int) -> String:
-              return sira(gun) + " Gün Sonu"
-
-          func gun_gostergesi(gun: int, toplam: int) -> String:
-              return sira(gun) + " Gün / " + str(toplam)
-
-          func adet(sayi: int, birim: String) -> String:
-              return str(sayi) + " " + birim
-
-          const YAZI := {
-              "oyun_adi": "MAHALLE MARKETİ",
-              "alt_baslik": "Mahallenin en iyi marketi kim olacak?",
-              "yeni_oyun": "YENİ OYUN",
-              "devam_et": "DEVAM ET",
-              "nasil_oynanir": "NASIL OYNANIR",
-              "cikis": "ÇIKIŞ",
-              "geri": "GERİ",
-              "kapat": "KAPAT",
-              "menu": "MENÜ",
-              "zorluk_sec": "Zorluk Seç",
-              "kolay": "KOLAY",
-              "normal": "NORMAL",
-              "zor": "ZOR",
-              "stok_al": "STOK AL",
-              "fiyat": "FİYAT",
-              "reklam": "REKLAM",
-              "gelistir": "GELİŞTİR",
-              "gunu_bitir": "GÜNÜ BİTİR",
-              "sonraki_gun": "SONRAKİ GÜN",
-              "memnuniyet": "Müşteri Memnuniyeti",
-              "satis_geliri": "Satış Geliri",
-              "stok_gideri": "Stok Gideri",
-              "reklam_gideri": "Reklam Gideri",
-              "bozulan_urun": "Bozulan Ürün",
-              "net_kar": "Net Kâr",
-              "musteri_sayisi": "Müşteri Sayısı",
-              "kar_karsilastirmasi": "Toplam Kâr Karşılaştırması",
-              "sen": "SEN",
-              "rakip": "RAKİP",
-              "oyun_sonu": "OYUN SONU",
-              "kazandin": "Mahallenin en iyi marketi sensin!",
-              "kaybettin": "Rakip market bu hafta önde bitirdi.",
-              "berabere": "Hafta berabere bitti.",
-              "menuye_don": "ANA MENÜYE DÖN",
-              "raf_kapasitesi": "Raf",
-              "satin_al": "Satın Al",
-              "yetersiz_para": "Yeterli paran yok.",
-              "raf_dolu": "Raf kapasiten yetmiyor.",
-              "satin_alindi": "Ürünler rafa yerleştirildi.",
-              "gelistirme_yapildi": "Geliştirme tamamlandı.",
-              "en_ust_seviye": "En üst seviye",
+          # [ad, guc, renk]
+          const LIGLER := {
+              "tr1": {"ad": "Süper Lig", "ulke": "Türkiye", "avrupa": 2, "takimlar": [
+                  ["Galatasaray", 84, "#A90432"], ["Fenerbahçe", 83, "#12326B"], ["Beşiktaş", 79, "#111111"],
+                  ["Trabzonspor", 77, "#6E1631"], ["Başakşehir", 74, "#FF6A00"], ["Samsunspor", 72, "#D7141A"],
+                  ["Eyüpspor", 70, "#4A208A"], ["Göztepe", 70, "#C8102E"], ["Kasımpaşa", 69, "#0A3B7C"],
+                  ["Konyaspor", 69, "#1C7A3E"], ["Antalyaspor", 69, "#E30613"], ["Rizespor", 68, "#1E7145"],
+                  ["Gaziantep FK", 68, "#B30000"], ["Alanyaspor", 68, "#E36A00"], ["Kayserispor", 67, "#C8102E"],
+                  ["Kocaelispor", 66, "#0B6B3A"], ["Sivasspor", 67, "#B01030"], ["Bodrum FK", 66, "#009B48"]]},
+              "tr2": {"ad": "1. Lig", "ulke": "Türkiye", "avrupa": 0, "takimlar": [
+                  ["Boluspor", 66, "#C8102E"], ["Erzurumspor", 66, "#1C5FAE"], ["Çaykur Rizespor", 65, "#1E7145"],
+                  ["Sakaryaspor", 65, "#1C5FAE"], ["Manisa FK", 64, "#111111"], ["Keçiörengücü", 63, "#6E1631"],
+                  ["Bandırmaspor", 63, "#0A6B3A"], ["Ümraniyespor", 63, "#E30613"], ["Pendikspor", 62, "#B01030"],
+                  ["Adana Demirspor", 64, "#1C5FAE"], ["Çorum FK", 62, "#B30000"], ["Amed SK", 63, "#1C7A3E"],
+                  ["İstanbulspor", 61, "#FFC20E"], ["Iğdır FK", 61, "#1E7145"], ["Esenler Erokspor", 62, "#C8102E"],
+                  ["Hatayspor", 63, "#8B0000"], ["Serik Belediyespor", 60, "#1C5FAE"], ["Vanspor", 60, "#B01030"]]},
+              "en": {"ad": "Premier Lig", "ulke": "İngiltere", "avrupa": 4, "takimlar": [
+                  ["Man City", 88, "#6CABDD"], ["Arsenal", 86, "#EF0107"], ["Liverpool", 86, "#C8102E"],
+                  ["Chelsea", 82, "#034694"], ["Man United", 80, "#DA020E"], ["Tottenham", 80, "#132257"],
+                  ["Newcastle", 80, "#111111"], ["Aston Villa", 79, "#670E36"], ["Brighton", 77, "#0057B8"],
+                  ["West Ham", 75, "#7A263A"], ["Nottingham", 73, "#DD0000"], ["Fulham", 73, "#111111"],
+                  ["Brentford", 73, "#E30613"], ["Crystal Palace", 74, "#1B458F"], ["Bournemouth", 73, "#DA291C"],
+                  ["Everton", 72, "#003399"], ["Wolves", 72, "#FDB913"], ["Leeds", 70, "#1D428A"],
+                  ["Burnley", 69, "#6C1D45"], ["Sunderland", 69, "#C8102E"]]},
+              "es": {"ad": "La Liga", "ulke": "İspanya", "avrupa": 4, "takimlar": [
+                  ["Real Madrid", 88, "#FEBE10"], ["Barcelona", 87, "#A50044"], ["Atletico Madrid", 83, "#CB3524"],
+                  ["Athletic Bilbao", 79, "#EE2523"], ["Villarreal", 78, "#FFE667"], ["Real Sociedad", 77, "#0067B1"],
+                  ["Real Betis", 76, "#00954C"], ["Girona", 75, "#D6001C"], ["Valencia", 74, "#F7A800"],
+                  ["Sevilla", 74, "#D80027"], ["Celta Vigo", 72, "#8AC3EE"], ["Osasuna", 71, "#0A346F"],
+                  ["Rayo Vallecano", 71, "#E53027"], ["Mallorca", 71, "#E20613"], ["Getafe", 71, "#005999"],
+                  ["Espanyol", 70, "#0072CE"], ["Alaves", 70, "#005BBB"], ["Levante", 68, "#B4053B"],
+                  ["Elche", 68, "#00953B"], ["Oviedo", 67, "#005BBB"]]},
+              "de": {"ad": "Bundesliga", "ulke": "Almanya", "avrupa": 4, "takimlar": [
+                  ["Bayern Münih", 88, "#DC052D"], ["Leverkusen", 84, "#E32219"], ["Dortmund", 82, "#FDE100"],
+                  ["Leipzig", 80, "#DD0741"], ["Stuttgart", 78, "#E32219"], ["Frankfurt", 77, "#111111"],
+                  ["Freiburg", 74, "#E2001A"], ["Hoffenheim", 73, "#1C63B7"], ["Wolfsburg", 73, "#65B32E"],
+                  ["M'gladbach", 73, "#111111"], ["Mainz", 73, "#C3141E"], ["Werder Bremen", 72, "#1D9053"],
+                  ["Augsburg", 71, "#BA3733"], ["Union Berlin", 71, "#EB1923"], ["St. Pauli", 70, "#614C40"],
+                  ["Heidenheim", 69, "#003C7D"], ["Köln", 69, "#E2001A"], ["Hamburg", 69, "#003DA5"]]},
+              "it": {"ad": "Serie A", "ulke": "İtalya", "avrupa": 4, "takimlar": [
+                  ["Inter", 86, "#0B1560"], ["Napoli", 85, "#007AB8"], ["Juventus", 82, "#111111"],
+                  ["Milan", 82, "#FB090B"], ["Atalanta", 82, "#1D71B8"], ["Roma", 80, "#8E1F2F"],
+                  ["Lazio", 78, "#87D8F7"], ["Fiorentina", 77, "#592C82"], ["Bologna", 77, "#A01919"],
+                  ["Como", 74, "#0B4EA2"], ["Torino", 72, "#8B1B2F"], ["Udinese", 71, "#111111"],
+                  ["Genoa", 70, "#C8102E"], ["Cagliari", 69, "#B01030"], ["Parma", 69, "#FFD700"],
+                  ["Lecce", 68, "#E30613"], ["Verona", 68, "#FFCC00"], ["Pisa", 67, "#0B4EA2"],
+                  ["Cremonese", 67, "#C8102E"], ["Sassuolo", 68, "#009B48"]]},
+              "fr": {"ad": "Ligue 1", "ulke": "Fransa", "avrupa": 3, "takimlar": [
+                  ["PSG", 88, "#004170"], ["Marseille", 80, "#2FAEE0"], ["Monaco", 80, "#E63312"],
+                  ["Lille", 77, "#E01E24"], ["Lyon", 76, "#DA001A"], ["Nice", 75, "#C8102E"],
+                  ["Lens", 74, "#FFE500"], ["Rennes", 73, "#E23024"], ["Strasbourg", 72, "#0088CE"],
+                  ["Brest", 72, "#E2001A"], ["Toulouse", 71, "#5F259F"], ["Nantes", 70, "#FCD400"],
+                  ["Auxerre", 69, "#1C5FAE"], ["Le Havre", 68, "#0A3B7C"], ["Angers", 68, "#111111"],
+                  ["Lorient", 68, "#F5821F"], ["Metz", 67, "#8B0000"], ["Paris FC", 68, "#0A346F"]]},
           }
+
+          const YILDIZLAR := {
+              "Galatasaray": [["Mauro Icardi","F",88],["Victor Osimhen","F",88],["Leroy Sane","O",85],["Barış Alper","O",80],["Lucas Torreira","O",81]],
+              "Fenerbahçe": [["Youssef En-Nesyri","F",82],["Anderson Talisca","O",82],["Fred","O",80],["İrfan Can","O",79],["Milan Skriniar","D",83]],
+              "Beşiktaş": [["Ciro Immobile","F",80],["Rafa Silva","O",82],["Gedson Fernandes","O",79]],
+              "Real Madrid": [["Kylian Mbappe","F",91],["Jude Bellingham","O",89],["Vinicius Jr","F",89],["Rodrygo","F",85],["Fede Valverde","O",86],["Thibaut Courtois","K",88]],
+              "Barcelona": [["Robert Lewandowski","F",87],["Lamine Yamal","O",87],["Pedri","O",86],["Raphinha","O",85],["Gavi","O",82],["Marc Ter Stegen","K",85]],
+              "Atletico Madrid": [["Antoine Griezmann","F",85],["Julian Alvarez","F",85],["Jan Oblak","K",86]],
+              "Man City": [["Erling Haaland","F",91],["Phil Foden","O",86],["Rodri","O",89],["Bernardo Silva","O",85]],
+              "Arsenal": [["Bukayo Saka","O",87],["Martin Odegaard","O",86],["Declan Rice","O",85]],
+              "Liverpool": [["Mohamed Salah","F",89],["Virgil van Dijk","D",88],["Alexis Mac Allister","O",84]],
+              "PSG": [["Ousmane Dembele","F",86],["Bradley Barcola","F",83],["Vitinha","O",85],["Achraf Hakimi","D",85],["G. Donnarumma","K",87]],
+              "Bayern Münih": [["Harry Kane","F",90],["Jamal Musiala","O",87],["Michael Olise","O",84],["Joshua Kimmich","O",86]],
+              "Inter": [["Lautaro Martinez","F",87],["Marcus Thuram","F",84],["Nicolo Barella","O",86],["Hakan Çalhanoğlu","O",85]],
+              "Napoli": [["Romelu Lukaku","F",84],["Kevin De Bruyne","O",86],["Scott McTominay","O",82]],
+              "Juventus": [["Dusan Vlahovic","F",84],["Kenan Yıldız","O",81],["Manuel Locatelli","O",81]],
+              "Milan": [["Rafael Leao","F",85],["Christian Pulisic","O",83],["Mike Maignan","K",85]],
+          }
+
+          const AD_HAVUZ := ["Ahmet","Mehmet","Can","Emre","Burak","Kerem","Yusuf","Ali","Deniz","Arda","Luca","Marco","Diego","Pablo","Pierre","Jonas","Thomas","Leon","Mateo","Sergio","Andre","Felix","Noah","Lucas","Hugo","Mason","Oliver","Jack","Harry","Erik","Nico","Ismael","Omar","Youssef","Karim","Victor","Bruno","Joao","Rui","Nikola","Luka","Milan","Stefan","Dani","Alex","Javi","Ivan","Rares","Mihai"]
+          const SOYAD_HAVUZ := ["Yılmaz","Demir","Kaya","Şahin","Çelik","Yıldız","Aydın","Öztürk","Silva","Santos","Rossi","Ferrari","Müller","Schmidt","Fischer","Martin","Bernard","Dubois","Garcia","Lopez","Fernandez","Smith","Jones","Brown","Taylor","Johnson","Nielsen","Hansen","Kovac","Novak","Popescu","Ibrahimovic","Hernandez","Costa","Pereira","Marin","Petrov","Nowak","Lewan","Haaland","Mbemba","Traore","Diallo","Mendy","Konate"]
+
+          const MEVKILER := ["K","D","D","D","D","O","O","O","O","O","O","F","F","F","F","F"]
           __SON__
 
       - name: Oyun.gd
@@ -168,1048 +171,846 @@ jobs:
           cat > scripts/Oyun.gd <<'__SON__'
           extends Node
 
-          signal durum_degisti
+          signal degisti
 
-          const TOPLAM_GUN: int = 7
-          const KAYIT_YOLU: String = "user://kayit.json"
-
-          const URUNLER := {
-              "ekmek":    {"ad": "Ekmek",          "maliyet": 8.0,  "onerilen": 12.0, "taban_talep": 60.0, "esneklik": 1.6, "raf_omru": 1,  "renk": "#d9a441"},
-              "sut":      {"ad": "Süt",            "maliyet": 18.0, "onerilen": 26.0, "taban_talep": 40.0, "esneklik": 1.4, "raf_omru": 3,  "renk": "#f2f0e6"},
-              "su":       {"ad": "Su",             "maliyet": 5.0,  "onerilen": 8.0,  "taban_talep": 70.0, "esneklik": 1.1, "raf_omru": 30, "renk": "#7fc4dd"},
-              "meyve":    {"ad": "Meyve",          "maliyet": 22.0, "onerilen": 34.0, "taban_talep": 35.0, "esneklik": 1.8, "raf_omru": 2,  "renk": "#e2614a"},
-              "atistir":  {"ad": "Atıştırmalık",   "maliyet": 12.0, "onerilen": 20.0, "taban_talep": 45.0, "esneklik": 2.0, "raf_omru": 30, "renk": "#c98fd1"},
-              "temizlik": {"ad": "Temizlik Ürünü", "maliyet": 30.0, "onerilen": 45.0, "taban_talep": 20.0, "esneklik": 1.2, "raf_omru": 30, "renk": "#8fd1a8"},
-          }
-
-          const SIRA := ["ekmek", "sut", "su", "meyve", "atistir", "temizlik"]
-
-          const RAF_KAPASITE := [120, 200, 320]
-          const RAF_MALIYET := [0, 1200, 2600]
-          const KASA_MALIYET := [0, 900, 2000]
-          const SOGUTUCU_MALIYET := [0, 1500, 3200]
-          const SOGUTUCU_ETKI := [1.0, 0.6, 0.35]
-
-          const REKLAM_TUTAR := [0, 150, 400]
-          const REKLAM_ETKI := [0.0, 0.12, 0.28]
-          const REKLAM_AD := ["Reklam Yok", "El İlanı", "Mahalle Radyosu"]
+          const KAYIT := "user://kariyer.json"
+          const TOPLAM_SEZON_GUN := 365
 
           var ana: Node = null
-          var zorluk: String = "normal"
-          var gun: int = 1
-          var para: float = 5000.0
-          var memnuniyet: float = 0.75
-          var reklam_seviye: int = 0
-          var stok: Dictionary = {}
-          var fiyat: Dictionary = {}
-          var gelistirme: Dictionary = {"raf": 0, "kasa": 0, "sogutucu": 0}
-          var gunluk_stok_gideri: float = 0.0
-          var toplam_kar: float = 0.0
-          var rakip: Rakip = null
-          var oyun_bitti: bool = false
+          var tema: int = 0  # 0 mor, 1 beyaz, 2 siyah
+          var arkaplan: int = 0
+
+          var secili_ligler: Array = []
+          var kendi_lig: String = ""
+          var kendi_idx: int = 0
+          var sezon: int = 2025
+          var yil: int = 2025
+          var ay: int = 7
+          var gun_sayisi: int = 1
+
+          var kadrolar: Dictionary = {}      # "lig:idx" -> Array[oyuncu]
+          var kendi_kadro: Array = []
+          var puan: Dictionary = {}          # lig -> Array[dict]
+          var fikstur: Dictionary = {}       # lig -> Array[rounds]
+          var hafta: Dictionary = {}         # lig -> int
+          var kral: Dictionary = {}          # lig -> {ad:{g,takim}}
+          var kendi_mac_gecmisi: Array = []
+
+          var butce: float = 0.0
+          var itibar: float = 60.0
+          var uyarildi: bool = false
+          var issiz: bool = false
+          var sahip: bool = false
+          var hisse: int = 0
+          var birikim: float = 0.0
+          var maas: float = 0.0
+          var sampiyonluk: Dictionary = {}   # takim adı -> sayı
+          var teklifler: Array = []
+          var avrupa: Array = []             # kalan takım refleri
+          var avrupa_tur: int = 0
+          var son_olay: String = ""
 
           func _ready() -> void:
               randomize()
 
-          func yeni_oyun(secilen_zorluk: String) -> void:
-              zorluk = secilen_zorluk
-              gun = 1
-              oyun_bitti = false
-              match zorluk:
-                  "kolay":
-                      para = 6000.0
-                  "zor":
-                      para = 4000.0
-                  _:
-                      para = 5000.0
-              memnuniyet = 0.75
-              reklam_seviye = 0
-              gelistirme = {"raf": 0, "kasa": 0, "sogutucu": 0}
-              gunluk_stok_gideri = 0.0
-              toplam_kar = 0.0
-              stok.clear()
-              fiyat.clear()
-              for anahtar in SIRA:
-                  stok[anahtar] = 10
-                  fiyat[anahtar] = float(URUNLER[anahtar]["onerilen"])
-              rakip = Rakip.new()
-              rakip.baslat(zorluk)
-              durum_degisti.emit()
+          func takim(lig: String, idx: int) -> Dictionary:
+              var t = Veri.LIGLER[lig]["takimlar"][idx]
+              return {"ad": t[0], "guc": t[1], "renk": t[2], "lig": lig, "idx": idx}
 
-          func raf_kapasitesi() -> int:
-              return RAF_KAPASITE[int(gelistirme["raf"])]
+          func kendi_takim() -> Dictionary:
+              return takim(kendi_lig, kendi_idx)
 
-          func toplam_stok() -> int:
-              var t: int = 0
-              for anahtar in SIRA:
-                  t += int(stok[anahtar])
-              return t
+          func _seed(ad: String) -> int:
+              var h: int = 0
+              for c in ad:
+                  h = (h * 31 + c.unicode_at(0)) % 2000000000
+              return h
 
-          func stok_al(anahtar: String, adet_sayi: int) -> String:
-              var tutar: float = float(URUNLER[anahtar]["maliyet"]) * adet_sayi
-              if tutar > para:
-                  return Metin.YAZI["yetersiz_para"]
-              if toplam_stok() + adet_sayi > raf_kapasitesi():
-                  return Metin.YAZI["raf_dolu"]
-              para -= tutar
-              stok[anahtar] = int(stok[anahtar]) + adet_sayi
-              gunluk_stok_gideri += tutar
-              durum_degisti.emit()
-              return ""
+          func _kadro_uret(lig: String, idx: int) -> Array:
+              var t = Veri.LIGLER[lig]["takimlar"][idx]
+              var ad: String = t[0]
+              var guc: int = t[1]
+              var rng := RandomNumberGenerator.new()
+              rng.seed = _seed(ad)
+              var liste: Array = []
+              var yildiz: Array = Veri.YILDIZLAR.get(ad, [])
+              for y in yildiz:
+                  liste.append({"ad": y[0], "mevki": y[1], "guc": y[2], "yas": rng.randi_range(22, 33), "deger": _deger(y[2])})
+              var say: int = Veri.MEVKILER.size()
+              for i in range(say):
+                  if liste.size() >= 16:
+                      break
+                  var mevki: String = Veri.MEVKILER[i]
+                  var dalga: int = rng.randi_range(-6, 4)
+                  var og: int = clampi(guc + dalga, 55, 90)
+                  var isim: String = Veri.AD_HAVUZ[rng.randi() % Veri.AD_HAVUZ.size()] + " " + Veri.SOYAD_HAVUZ[rng.randi() % Veri.SOYAD_HAVUZ.size()]
+                  liste.append({"ad": isim, "mevki": mevki, "guc": og, "yas": rng.randi_range(18, 34), "deger": _deger(og)})
+              return liste
 
-          func fiyat_belirle(anahtar: String, yeni_fiyat: float) -> void:
-              fiyat[anahtar] = clampf(yeni_fiyat, 1.0, float(URUNLER[anahtar]["onerilen"]) * 2.5)
-              durum_degisti.emit()
+          func _deger(g: int) -> int:
+              return int(pow(maxf(1.0, float(g - 50)), 2.6) * 1000.0)
 
-          func reklam_sec(seviye: int) -> void:
-              reklam_seviye = clampi(seviye, 0, 2)
-              durum_degisti.emit()
+          func kadro(lig: String, idx: int) -> Array:
+              if lig == kendi_lig and idx == kendi_idx:
+                  return kendi_kadro
+              var k: String = lig + ":" + str(idx)
+              if not kadrolar.has(k):
+                  kadrolar[k] = _kadro_uret(lig, idx)
+              return kadrolar[k]
 
-          func gelistirme_maliyeti(tur: String) -> int:
-              var seviye: int = int(gelistirme[tur])
-              if seviye >= 2:
-                  return -1
-              match tur:
-                  "raf":
-                      return RAF_MALIYET[seviye + 1]
-                  "kasa":
-                      return KASA_MALIYET[seviye + 1]
-                  "sogutucu":
-                      return SOGUTUCU_MALIYET[seviye + 1]
-              return -1
+          func kadro_guc(liste: Array) -> float:
+              if liste.is_empty():
+                  return 60.0
+              var t: float = 0.0
+              var sirali := liste.duplicate()
+              sirali.sort_custom(func(a, b): return a["guc"] > b["guc"])
+              var n: int = mini(11, sirali.size())
+              for i in range(n):
+                  t += sirali[i]["guc"]
+              return t / float(n)
 
-          func gelistir(tur: String) -> String:
-              var tutar: int = gelistirme_maliyeti(tur)
-              if tutar < 0:
-                  return Metin.YAZI["en_ust_seviye"]
-              if float(tutar) > para:
-                  return Metin.YAZI["yetersiz_para"]
-              para -= float(tutar)
-              gelistirme[tur] = int(gelistirme[tur]) + 1
-              durum_degisti.emit()
-              return ""
+          # --- Yeni kariyer ---
+          func yeni(ligler: Array, lig: String, idx: int) -> void:
+              secili_ligler = ligler
+              kendi_lig = lig
+              kendi_idx = idx
+              sezon = 2025
+              yil = 2025; ay = 7; gun_sayisi = 1
+              kadrolar.clear()
+              kendi_kadro = _kadro_uret(lig, idx)
+              itibar = 60.0; uyarildi = false; issiz = false; sahip = false; hisse = 0
+              birikim = 0.0
+              var kt = kendi_takim()
+              maas = kt["guc"] * 40000.0
+              butce = _deger(kt["guc"]) * 0.4
+              sampiyonluk.clear()
+              _sezon_kur()
+              _avrupa_kur()
+              son_olay = "Hoş geldin! %s teknik direktörü oldun." % kt["ad"]
+              kaydet()
+              degisti.emit()
 
-          func _cazibe(f: float, onerilen: float, esneklik: float, memn: float, reklam: float, kasa_seviye: int) -> float:
-              var oran: float = onerilen / maxf(1.0, f)
-              return pow(oran, esneklik) * (0.6 + 0.7 * memn) * (1.0 + reklam) * (1.0 + 0.05 * float(kasa_seviye))
+          func _sezon_kur() -> void:
+              puan.clear(); fikstur.clear(); hafta.clear(); kral.clear()
+              for lig in secili_ligler:
+                  var n: int = Veri.LIGLER[lig]["takimlar"].size()
+                  var p: Array = []
+                  for i in range(n):
+                      p.append({"o":0,"g":0,"b":0,"m":0,"ag":0,"yg":0,"p":0})
+                  puan[lig] = p
+                  fikstur[lig] = _fikstur(n)
+                  hafta[lig] = 0
+                  kral[lig] = {}
 
-          func gun_carpani() -> float:
-              if gun >= 6:
-                  return 1.35
-              if gun == 1:
-                  return 0.90
-              return 1.0
+          func _fikstur(n: int) -> Array:
+              var takim_sira: Array = range(n)
+              var turlar: Array = []
+              var liste := Array(takim_sira)
+              for tur in range(n - 1):
+                  var mac: Array = []
+                  for i in range(n / 2):
+                      var a: int = liste[i]
+                      var b: int = liste[n - 1 - i]
+                      if tur % 2 == 0:
+                          mac.append([a, b])
+                      else:
+                          mac.append([b, a])
+                  turlar.append(mac)
+                  var son = liste.pop_back()
+                  liste.insert(1, son)
+              var ronvans: Array = []
+              for t in turlar:
+                  var ters: Array = []
+                  for m in t:
+                      ters.append([m[1], m[0]])
+                  ronvans.append(ters)
+              return turlar + ronvans
 
-          func gunu_bitir() -> Dictionary:
-              var carpan: float = gun_carpani()
-              rakip.karar_ver(fiyat, gun, memnuniyet)
-              var gelir: float = 0.0
-              var satilan_toplam: int = 0
-              var karsilanamayan: float = 0.0
-              var toplam_talep_genel: float = 0.0
-              for anahtar in SIRA:
-                  var u: Dictionary = URUNLER[anahtar]
-                  var toplam_talep: float = float(u["taban_talep"]) * carpan
-                  var benim: float = _cazibe(float(fiyat[anahtar]), float(u["onerilen"]), float(u["esneklik"]), memnuniyet, REKLAM_ETKI[reklam_seviye], int(gelistirme["kasa"]))
-                  var onun: float = _cazibe(float(rakip.fiyat[anahtar]), float(u["onerilen"]), float(u["esneklik"]), rakip.memnuniyet, rakip.reklam_etkisi, rakip.kasa)
-                  var pay: float = benim / maxf(0.001, benim + onun)
-                  var benim_talep: float = toplam_talep * pay
-                  var satis: int = int(minf(benim_talep, float(stok[anahtar])))
-                  gelir += float(satis) * float(fiyat[anahtar])
-                  stok[anahtar] = int(stok[anahtar]) - satis
-                  satilan_toplam += satis
-                  karsilanamayan += maxf(0.0, benim_talep - float(satis))
-                  toplam_talep_genel += benim_talep
-                  rakip.sat(anahtar, toplam_talep * (1.0 - pay))
-              var bozulan_tutar: float = 0.0
-              for anahtar in SIRA:
-                  var omur: int = int(URUNLER[anahtar]["raf_omru"])
-                  if omur <= 3:
-                      var oran: float = (1.0 / float(omur)) * SOGUTUCU_ETKI[int(gelistirme["sogutucu"])]
-                      var bozulan: int = int(floor(float(stok[anahtar]) * oran))
-                      stok[anahtar] = int(stok[anahtar]) - bozulan
-                      bozulan_tutar += float(bozulan) * float(URUNLER[anahtar]["maliyet"])
-              var karsilama: float = 1.0 - (karsilanamayan / maxf(1.0, toplam_talep_genel))
-              var fiyat_puani: float = 0.0
-              for anahtar in SIRA:
-                  fiyat_puani += clampf(float(URUNLER[anahtar]["onerilen"]) / maxf(1.0, float(fiyat[anahtar])), 0.4, 1.3)
-              fiyat_puani /= float(SIRA.size())
-              var hedef: float = clampf(0.45 * karsilama + 0.40 * (fiyat_puani / 1.3) + 0.15 * (float(gelistirme["kasa"]) / 2.0), 0.05, 0.99)
-              memnuniyet = lerpf(memnuniyet, hedef, 0.55)
-              rakip.gunu_kapat()
-              var reklam_gideri: float = float(REKLAM_TUTAR[reklam_seviye])
-              var net: float = gelir - gunluk_stok_gideri - reklam_gideri
-              para += gelir - reklam_gideri
-              toplam_kar += net
-              var rapor := {
-                  "gun": gun,
-                  "gelir": gelir,
-                  "stok_gideri": gunluk_stok_gideri,
-                  "reklam_gideri": reklam_gideri,
-                  "bozulan": bozulan_tutar,
-                  "net": net,
-                  "musteri": int(round(float(satilan_toplam) / 2.4)),
-                  "memnuniyet": memnuniyet,
-                  "toplam_kar": toplam_kar,
-                  "rakip_toplam_kar": rakip.toplam_kar,
-                  "son_gun": gun >= TOPLAM_GUN,
+          # --- Bir hafta ilerle ---
+          func ilerle() -> Dictionary:
+              if issiz:
+                  son_olay = "İşsizsin. Yeni kulüp seç ya da satın al."
+                  degisti.emit()
+                  return {}
+              var sonuc: Dictionary = {}
+              for lig in secili_ligler:
+                  var h: int = hafta[lig]
+                  if h >= fikstur[lig].size():
+                      continue
+                  for mac in fikstur[lig][h]:
+                      var r = _mac(lig, mac[0], mac[1])
+                      if lig == kendi_lig and (mac[0] == kendi_idx or mac[1] == kendi_idx):
+                          sonuc = r
+                  hafta[lig] = h + 1
+              gun_sayisi += 7
+              _tarih_ekle(7)
+              birikim += maas
+              if not sonuc.is_empty():
+                  kendi_mac_gecmisi.append(sonuc)
+                  _kariyer_guncelle(sonuc)
+              _avrupa_ilerle()
+              _milli_kontrol()
+              if hafta.get(kendi_lig, 0) >= fikstur[kendi_lig].size():
+                  _sezon_sonu()
+              kaydet()
+              degisti.emit()
+              return sonuc
+
+          func _mac(lig: String, eidx: int, didx: int) -> Dictionary:
+              var ev = kadro_guc(kadro(lig, eidx)) + 4.0
+              var dep = kadro_guc(kadro(lig, didx))
+              var fark: float = (ev - dep) / 7.0
+              var bek_ev: float = clampf(1.35 * pow(1.12, fark), 0.2, 5.0)
+              var bek_dep: float = clampf(1.15 * pow(1.12, -fark), 0.15, 4.5)
+              var ge: int = _poisson(bek_ev)
+              var gd: int = _poisson(bek_dep)
+              _puan_isle(lig, eidx, didx, ge, gd)
+              var goller: Array = []
+              _golcu(lig, eidx, ge, goller, true)
+              _golcu(lig, didx, gd, goller, false)
+              goller.sort_custom(func(a, b): return a["dk"] < b["dk"])
+              return {
+                  "ev": Veri.LIGLER[lig]["takimlar"][eidx][0], "dep": Veri.LIGLER[lig]["takimlar"][didx][0],
+                  "ev_renk": Veri.LIGLER[lig]["takimlar"][eidx][2], "dep_renk": Veri.LIGLER[lig]["takimlar"][didx][2],
+                  "ge": ge, "gd": gd, "goller": goller, "evsahibi": eidx == kendi_idx,
+                  "sahiplik": int(clampf(50.0 + fark * 6.0, 30, 70)),
+                  "sut_ev": ge + randi_range(3, 10), "sut_dep": gd + randi_range(2, 9),
               }
-              gunluk_stok_gideri = 0.0
-              if gun >= TOPLAM_GUN:
-                  oyun_bitti = true
-                  kaydi_sil()
-              else:
-                  gun += 1
-                  kaydet()
-              durum_degisti.emit()
-              return rapor
 
-          func kaydet() -> void:
-              if rakip == null:
+          func _golcu(lig: String, idx: int, say: int, hedef: Array, ev: bool) -> void:
+              if say <= 0:
                   return
-              var veri := {
-                  "zorluk": zorluk, "gun": gun, "para": para, "memnuniyet": memnuniyet,
-                  "reklam_seviye": reklam_seviye, "stok": stok, "fiyat": fiyat,
-                  "gelistirme": gelistirme, "toplam_kar": toplam_kar,
-                  "rakip": rakip.disa_aktar(),
-              }
-              var dosya := FileAccess.open(KAYIT_YOLU, FileAccess.WRITE)
-              if dosya:
-                  dosya.store_string(JSON.stringify(veri))
-                  dosya.close()
-
-          func kayit_var() -> bool:
-              return FileAccess.file_exists(KAYIT_YOLU)
-
-          func yukle() -> bool:
-              if not kayit_var():
-                  return false
-              var dosya := FileAccess.open(KAYIT_YOLU, FileAccess.READ)
-              if dosya == null:
-                  return false
-              var veri = JSON.parse_string(dosya.get_as_text())
-              dosya.close()
-              if typeof(veri) != TYPE_DICTIONARY:
-                  return false
-              zorluk = str(veri.get("zorluk", "normal"))
-              gun = int(veri.get("gun", 1))
-              para = float(veri.get("para", 5000.0))
-              memnuniyet = float(veri.get("memnuniyet", 0.75))
-              reklam_seviye = int(veri.get("reklam_seviye", 0))
-              toplam_kar = float(veri.get("toplam_kar", 0.0))
-              stok = {}
-              fiyat = {}
-              var s = veri.get("stok", {})
-              var f = veri.get("fiyat", {})
-              for anahtar in SIRA:
-                  stok[anahtar] = int(s.get(anahtar, 0))
-                  fiyat[anahtar] = float(f.get(anahtar, URUNLER[anahtar]["onerilen"]))
-              var g = veri.get("gelistirme", {})
-              gelistirme = {"raf": int(g.get("raf", 0)), "kasa": int(g.get("kasa", 0)), "sogutucu": int(g.get("sogutucu", 0))}
-              rakip = Rakip.new()
-              rakip.baslat(zorluk)
-              rakip.ice_aktar(veri.get("rakip", {}))
-              oyun_bitti = false
-              gunluk_stok_gideri = 0.0
-              durum_degisti.emit()
-              return true
-
-          func kaydi_sil() -> void:
-              if kayit_var():
-                  DirAccess.remove_absolute(ProjectSettings.globalize_path(KAYIT_YOLU))
-          __SON__
-
-      - name: Rakip.gd
-        run: |
-          cat > scripts/Rakip.gd <<'__SON__'
-          class_name Rakip
-          extends RefCounted
-
-          var para: float = 5000.0
-          var fiyat: Dictionary = {}
-          var stok: Dictionary = {}
-          var memnuniyet: float = 0.72
-          var reklam_etkisi: float = 0.0
-          var kasa: int = 0
-          var gunluk_kar: float = 0.0
-          var toplam_kar: float = 0.0
-          var gunluk_gider: float = 0.0
-          var agresiflik: float = 0.55
-          var hata_payi: float = 0.15
-
-          func baslat(zorluk: String) -> void:
-              match zorluk:
-                  "kolay":
-                      agresiflik = 0.25
-                      hata_payi = 0.30
-                      para = 4000.0
-                  "zor":
-                      agresiflik = 0.85
-                      hata_payi = 0.05
-                      para = 6500.0
-                  _:
-                      agresiflik = 0.55
-                      hata_payi = 0.15
-                      para = 5000.0
-              fiyat.clear()
-              stok.clear()
-              for anahtar in Oyun.SIRA:
-                  fiyat[anahtar] = float(Oyun.URUNLER[anahtar]["onerilen"])
-                  stok[anahtar] = 20
-
-          func karar_ver(oyuncu_fiyat: Dictionary, _gun: int, _oyuncu_memnuniyet: float) -> void:
-              gunluk_kar = 0.0
-              gunluk_gider = 0.0
-              for anahtar in Oyun.SIRA:
-                  var u: Dictionary = Oyun.URUNLER[anahtar]
-                  var maliyet: float = float(u["maliyet"])
-                  var onerilen: float = float(u["onerilen"])
-                  var rakibin: float = float(oyuncu_fiyat.get(anahtar, onerilen))
-                  var hedef: float = onerilen
-                  if rakibin < onerilen * 1.3:
-                      hedef = rakibin * (1.0 - 0.10 * agresiflik)
+              var liste := kadro(lig, idx)
+              var hucum: Array = []
+              for o in liste:
+                  var ag: float = o["guc"]
+                  if o["mevki"] == "F": ag *= 2.2
+                  elif o["mevki"] == "O": ag *= 1.2
+                  elif o["mevki"] == "D": ag *= 0.3
+                  else: ag *= 0.05
+                  hucum.append(ag)
+              for i in range(say):
+                  var sec: String = _agirlikli(liste, hucum)
+                  var dk: int = randi_range(1, 90)
+                  hedef.append({"dk": dk, "oyuncu": sec, "ev": ev})
+                  if kral[lig].has(sec):
+                      kral[lig][sec]["g"] += 1
                   else:
-                      hedef = onerilen * 1.05
-                  hedef = maxf(hedef, maliyet * 1.12)
-                  hedef *= 1.0 + randf_range(-hata_payi, hata_payi)
-                  fiyat[anahtar] = clampf(hedef, maliyet * 1.05, onerilen * 2.2)
-                  var hedef_stok: int = int(float(u["taban_talep"]) * 0.75 * Oyun.gun_carpani())
-                  var eksik: int = maxi(0, hedef_stok - int(stok[anahtar]))
-                  var tutar: float = float(eksik) * maliyet
-                  if tutar > para:
-                      eksik = int(para / maxf(1.0, maliyet))
-                      tutar = float(eksik) * maliyet
-                  para -= tutar
-                  gunluk_gider += tutar
-                  stok[anahtar] = int(stok[anahtar]) + eksik
-              if kasa < 2 and para > 2500.0 and randf() < 0.35 + 0.3 * agresiflik:
-                  para -= 900.0
-                  gunluk_gider += 900.0
-                  kasa += 1
-              if para > 1200.0 and randf() < 0.3 + 0.4 * agresiflik:
-                  reklam_etkisi = 0.15
-                  para -= 200.0
-                  gunluk_gider += 200.0
-              else:
-                  reklam_etkisi = 0.0
-              memnuniyet = clampf(memnuniyet + randf_range(-0.04, 0.05) + 0.02 * float(kasa), 0.3, 0.95)
+                      kral[lig][sec] = {"g": 1, "takim": Veri.LIGLER[lig]["takimlar"][idx][0]}
 
-          func sat(anahtar: String, talep: float) -> void:
-              var satis: int = int(minf(maxf(0.0, talep), float(stok[anahtar])))
-              stok[anahtar] = int(stok[anahtar]) - satis
-              var gelir: float = float(satis) * float(fiyat[anahtar])
-              para += gelir
-              gunluk_kar += gelir
+          func _agirlikli(liste: Array, agirlik: Array) -> String:
+              var t: float = 0.0
+              for a in agirlik: t += a
+              var r: float = randf() * t
+              for i in range(liste.size()):
+                  r -= agirlik[i]
+                  if r <= 0:
+                      return liste[i]["ad"]
+              return liste[0]["ad"]
 
-          func gunu_kapat() -> void:
-              gunluk_kar -= gunluk_gider
-              toplam_kar += gunluk_kar
+          func _puan_isle(lig: String, e: int, d: int, ge: int, gd: int) -> void:
+              var pe = puan[lig][e]; var pd = puan[lig][d]
+              pe["o"] += 1; pd["o"] += 1
+              pe["ag"] += ge; pe["yg"] += gd; pd["ag"] += gd; pd["yg"] += ge
+              if ge > gd: pe["g"] += 1; pe["p"] += 3; pd["m"] += 1
+              elif gd > ge: pd["g"] += 1; pd["p"] += 3; pe["m"] += 1
+              else: pe["b"] += 1; pd["b"] += 1; pe["p"] += 1; pd["p"] += 1
 
-          func disa_aktar() -> Dictionary:
-              return {"para": para, "fiyat": fiyat, "stok": stok, "memnuniyet": memnuniyet, "kasa": kasa, "toplam_kar": toplam_kar}
+          func _poisson(lam: float) -> int:
+              var l: float = exp(-lam); var k: int = 0; var p: float = 1.0
+              while true:
+                  k += 1; p *= randf()
+                  if p <= l: break
+              return k - 1
 
-          func ice_aktar(veri: Dictionary) -> void:
-              if veri.is_empty():
+          func siralama(lig: String) -> Array:
+              var idx: Array = range(Veri.LIGLER[lig]["takimlar"].size())
+              idx.sort_custom(func(a, b):
+                  var pa = puan[lig][a]; var pb = puan[lig][b]
+                  if pa["p"] != pb["p"]: return pa["p"] > pb["p"]
+                  var ava = pa["ag"] - pa["yg"]; var avb = pb["ag"] - pb["yg"]
+                  if ava != avb: return ava > avb
+                  return pa["ag"] > pb["ag"])
+              return idx
+
+          func kral_listesi(lig: String) -> Array:
+              var liste: Array = []
+              for ad in kral[lig]:
+                  liste.append({"ad": ad, "g": kral[lig][ad]["g"], "takim": kral[lig][ad]["takim"]})
+              liste.sort_custom(func(a, b): return a["g"] > b["g"])
+              return liste
+
+          # --- Kariyer ---
+          func _kariyer_guncelle(r: Dictionary) -> void:
+              if sahip:
                   return
-              para = float(veri.get("para", para))
-              memnuniyet = float(veri.get("memnuniyet", memnuniyet))
-              kasa = int(veri.get("kasa", kasa))
-              toplam_kar = float(veri.get("toplam_kar", 0.0))
-              var f = veri.get("fiyat", {})
-              var s = veri.get("stok", {})
-              for anahtar in Oyun.SIRA:
-                  fiyat[anahtar] = float(f.get(anahtar, fiyat[anahtar]))
-                  stok[anahtar] = int(s.get(anahtar, stok[anahtar]))
+              var kt = kendi_takim()
+              var sira := siralama(kendi_lig)
+              var yer: int = sira.find(kendi_idx) + 1
+              var benim_g: int = r["ge"] if r["evsahibi"] else r["gd"]
+              var rakip_g: int = r["gd"] if r["evsahibi"] else r["ge"]
+              var beklenti: int = 10 - int(kt["guc"] / 9)
+              if benim_g > rakip_g:
+                  itibar += 6
+              elif benim_g == rakip_g:
+                  itibar += 1
+              else:
+                  itibar -= 7
+              if yer <= beklenti:
+                  itibar += 1.5
+              else:
+                  itibar -= 1.5
+              itibar = clampf(itibar, 0, 100)
+              if itibar <= 30 and not uyarildi:
+                  uyarildi = true
+                  son_olay = "⚠ Yönetim seni UYARDI. Sonuçlar düzelmezse yollar ayrılır."
+              elif itibar <= 14:
+                  _kovul()
+              elif itibar >= 55:
+                  uyarildi = false
+
+          func _kovul() -> void:
+              var tazminat: float = maas * 4.0
+              birikim += tazminat
+              issiz = true
+              son_olay = "Kovuldun. Tazminat: ₺%s birikimine eklendi." % _kisa(tazminat)
+              _teklif_uret()
+
+          func _teklif_uret() -> void:
+              teklifler.clear()
+              for lig in secili_ligler:
+                  var n: int = Veri.LIGLER[lig]["takimlar"].size()
+                  for i in range(n):
+                      var t = Veri.LIGLER[lig]["takimlar"][i]
+                      if t[1] <= 76 and randf() < 0.18 and teklifler.size() < 6:
+                          teklifler.append({"lig": lig, "idx": i, "ad": t[0], "guc": t[1]})
+
+          func kulup_sec(lig: String, idx: int) -> void:
+              kendi_lig = lig; kendi_idx = idx
+              kendi_kadro = _kadro_uret(lig, idx)
+              var kt = kendi_takim()
+              maas = kt["guc"] * 40000.0
+              butce = _deger(kt["guc"]) * 0.4
+              itibar = 55.0; uyarildi = false; issiz = false; sahip = false
+              son_olay = "%s ile yola devam!" % kt["ad"]
+              kaydet(); degisti.emit()
+
+          func kulup_degeri(lig: String, idx: int) -> float:
+              return pow(float(Veri.LIGLER[lig]["takimlar"][idx][1]), 2.2) * 120000.0
+
+          func satin_al(lig: String, idx: int) -> String:
+              var deger := kulup_degeri(lig, idx)
+              if birikim < deger:
+                  return "Yetersiz birikim. Gerekli: ₺%s" % _kisa(deger)
+              birikim -= deger
+              kendi_lig = lig; kendi_idx = idx
+              kendi_kadro = _kadro_uret(lig, idx)
+              sahip = true; issiz = false; uyarildi = false; itibar = 80.0
+              hisse = maxi(hisse, 51)
+              son_olay = "%s kulübünü SATIN ALDIN! Artık patronsun." % kendi_takim()["ad"]
+              kaydet(); degisti.emit()
+              return ""
+
+          # --- Transfer ---
+          func pazar_acik() -> bool:
+              if ay == 7 or ay == 8: return true
+              if ay == 9 and gun_sayisi_ay() <= 8: return true
+              if ay == 1: return true
+              if ay == 2 and gun_sayisi_ay() <= 3: return true
+              return false
+
+          func transfer_listesi() -> Array:
+              var liste: Array = []
+              var rng := RandomNumberGenerator.new()
+              rng.seed = sezon * 97 + int(ay)
+              for lig in secili_ligler:
+                  var n: int = Veri.LIGLER[lig]["takimlar"].size()
+                  for i in range(n):
+                      if lig == kendi_lig and i == kendi_idx:
+                          continue
+                      var k := kadro(lig, i)
+                      if k.size() > 0 and rng.randf() < 0.25:
+                          var o = k[rng.randi() % k.size()]
+                          liste.append({"oyuncu": o, "takim": Veri.LIGLER[lig]["takimlar"][i][0], "lig": lig, "tidx": i})
+                      if liste.size() >= 40:
+                          return liste
+              return liste
+
+          func transfer_al(t: Dictionary) -> String:
+              if not pazar_acik():
+                  return "Transfer dönemi kapalı."
+              var fiyat: float = t["oyuncu"]["deger"]
+              if butce < fiyat:
+                  return "Bütçe yetersiz. Gerekli: ₺%s" % _kisa(fiyat)
+              butce -= fiyat
+              kendi_kadro.append(t["oyuncu"].duplicate())
+              son_olay = "%s transfer edildi." % t["oyuncu"]["ad"]
+              kaydet(); degisti.emit()
+              return ""
+
+          func oyuncu_sat(o: Dictionary) -> void:
+              if kendi_kadro.size() <= 11:
+                  son_olay = "Kadroda en az 11 oyuncu kalmalı."
+                  degisti.emit(); return
+              butce += o["deger"] * 0.9
+              kendi_kadro.erase(o)
+              son_olay = "%s satıldı." % o["ad"]
+              kaydet(); degisti.emit()
+
+          # --- Avrupa (basit) ---
+          func _avrupa_kur() -> void:
+              avrupa.clear(); avrupa_tur = 0
+              var havuz: Array = []
+              for lig in secili_ligler:
+                  var tk = Veri.LIGLER[lig]["takimlar"]
+                  for i in range(tk.size()):
+                      havuz.append({"lig": lig, "idx": i, "guc": tk[i][1]})
+              havuz.sort_custom(func(a, b): return a["guc"] > b["guc"])
+              avrupa = havuz.slice(0, mini(16, havuz.size()))
+
+          func _avrupa_ilerle() -> void:
+              if avrupa.size() <= 1:
+                  return
+              var kh: int = hafta.get(kendi_lig, 0)
+              if kh % 4 != 0 or kh == 0:
+                  return
+              var kalan: Array = []
+              var i: int = 0
+              while i < avrupa.size():
+                  if i + 1 >= avrupa.size():
+                      kalan.append(avrupa[i]); break
+                  var a = avrupa[i]; var b = avrupa[i + 1]
+                  var ga = kadro_guc(kadro(a["lig"], a["idx"])) + randf_range(-5, 5)
+                  var gb = kadro_guc(kadro(b["lig"], b["idx"])) + randf_range(-5, 5)
+                  kalan.append(a if ga >= gb else b)
+                  i += 2
+              avrupa = kalan
+              avrupa_tur += 1
+              if avrupa.size() == 1:
+                  var s = avrupa[0]
+                  var ad: String = Veri.LIGLER[s["lig"]]["takimlar"][s["idx"]][0]
+                  son_olay = "🏆 Avrupa Kupası şampiyonu: %s" % ad
+                  if s["lig"] == kendi_lig and s["idx"] == kendi_idx:
+                      itibar = minf(100, itibar + 20)
+                      birikim += maas * 3
+
+          func avrupa_kaldi() -> bool:
+              for s in avrupa:
+                  if s["lig"] == kendi_lig and s["idx"] == kendi_idx:
+                      return true
+              return false
+
+          # --- Milli maç ---
+          func _milli_kontrol() -> void:
+              var kh: int = hafta.get(kendi_lig, 0)
+              if kh == 6 or kh == 20:
+                  var ulke: String = Veri.LIGLER[kendi_lig]["ulke"]
+                  var a: int = randi_range(0, 4); var b: int = randi_range(0, 3)
+                  son_olay = "🌍 Milli ara: %s %d-%d rakip (hazırlık maçı)." % [ulke, a, b]
+
+          # --- Sezon sonu ---
+          func _sezon_sonu() -> void:
+              var sira := siralama(kendi_lig)
+              var sampiyon_idx: int = sira[0]
+              var sampiyon_ad: String = Veri.LIGLER[kendi_lig]["takimlar"][sampiyon_idx][0]
+              var kt = kendi_takim()
+              if sampiyon_idx == kendi_idx:
+                  sampiyonluk[kt["ad"]] = int(sampiyonluk.get(kt["ad"], 0)) + 1
+                  itibar = minf(100, itibar + 15)
+                  birikim += maas * 6
+                  son_olay = "🏆 ŞAMPİYON OLDUN! (%d. kez)" % sampiyonluk[kt["ad"]]
+                  if sampiyonluk[kt["ad"]] >= 5 and hisse < 10:
+                      hisse = 10
+                      son_olay += " Kulüp sana %%10 HİSSE verdi!" % ""
+              else:
+                  son_olay = "Sezon bitti. Şampiyon: %s" % sampiyon_ad
+              # Yeni sezon
+              sezon += 1; yil += 1; ay = 7; gun_sayisi = 1
+              for o in kendi_kadro:
+                  o["yas"] += 1
+              _sezon_kur()
+              _avrupa_kur()
+
+          # --- Tarih ---
+          const AYLAR := ["", "Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"]
+          const AYGUN := [0,31,28,31,30,31,30,31,31,30,31,30,31]
+          var _ayici: int = 1
+          func _tarih_ekle(g: int) -> void:
+              _ayici += g
+              while _ayici > AYGUN[ay]:
+                  _ayici -= AYGUN[ay]
+                  ay += 1
+                  if ay > 12: ay = 1; yil += 1
+          func gun_sayisi_ay() -> int:
+              return _ayici
+          func tarih_str() -> String:
+              return "%d %s %d" % [_ayici, AYLAR[ay], yil]
+
+          func _kisa(v: float) -> String:
+              if v >= 1000000: return "%.1fM" % (v / 1000000.0)
+              if v >= 1000: return "%.0fB" % (v / 1000.0)
+              return str(int(v))
+          func para(v: float) -> String:
+              return "₺" + _kisa(v)
+
+          # --- Kayıt ---
+          func kayit_var() -> bool:
+              return FileAccess.file_exists(KAYIT)
+          func kaydet() -> void:
+              var veri := {
+                  "tema": tema, "arkaplan": arkaplan, "secili_ligler": secili_ligler,
+                  "kendi_lig": kendi_lig, "kendi_idx": kendi_idx, "sezon": sezon,
+                  "yil": yil, "ay": ay, "ayici": _ayici, "gun_sayisi": gun_sayisi,
+                  "kendi_kadro": kendi_kadro, "puan": puan, "hafta": hafta, "kral": kral,
+                  "butce": butce, "itibar": itibar, "uyarildi": uyarildi, "issiz": issiz,
+                  "sahip": sahip, "hisse": hisse, "birikim": birikim, "maas": maas,
+                  "sampiyonluk": sampiyonluk, "avrupa": avrupa, "avrupa_tur": avrupa_tur,
+                  "mac_gecmisi": kendi_mac_gecmisi,
+              }
+              var f := FileAccess.open(KAYIT, FileAccess.WRITE)
+              if f: f.store_string(JSON.stringify(veri)); f.close()
+          func yukle() -> bool:
+              if not kayit_var(): return false
+              var f := FileAccess.open(KAYIT, FileAccess.READ)
+              if f == null: return false
+              var v = JSON.parse_string(f.get_as_text()); f.close()
+              if typeof(v) != TYPE_DICTIONARY: return false
+              tema = int(v.get("tema", 0)); arkaplan = int(v.get("arkaplan", 0))
+              secili_ligler = v.get("secili_ligler", [])
+              kendi_lig = str(v.get("kendi_lig", "")); kendi_idx = int(v.get("kendi_idx", 0))
+              sezon = int(v.get("sezon", 2025)); yil = int(v.get("yil", 2025))
+              ay = int(v.get("ay", 7)); _ayici = int(v.get("ayici", 1)); gun_sayisi = int(v.get("gun_sayisi", 1))
+              kendi_kadro = v.get("kendi_kadro", [])
+              butce = float(v.get("butce", 0)); itibar = float(v.get("itibar", 60))
+              uyarildi = bool(v.get("uyarildi", false)); issiz = bool(v.get("issiz", false))
+              sahip = bool(v.get("sahip", false)); hisse = int(v.get("hisse", 0))
+              birikim = float(v.get("birikim", 0)); maas = float(v.get("maas", 0))
+              sampiyonluk = v.get("sampiyonluk", {}); avrupa = v.get("avrupa", [])
+              avrupa_tur = int(v.get("avrupa_tur", 0)); kendi_mac_gecmisi = v.get("mac_gecmisi", [])
+              # tabloları geri yükle
+              kadrolar.clear(); fikstur.clear()
+              puan.clear(); hafta.clear(); kral.clear()
+              var sp = v.get("puan", {}); var sh = v.get("hafta", {}); var sk = v.get("kral", {})
+              for lig in secili_ligler:
+                  var n: int = Veri.LIGLER[lig]["takimlar"].size()
+                  fikstur[lig] = _fikstur(n)
+                  hafta[lig] = int(sh.get(lig, 0))
+                  if sp.has(lig): puan[lig] = sp[lig]
+                  else:
+                      var p: Array = []
+                      for i in range(n): p.append({"o":0,"g":0,"b":0,"m":0,"ag":0,"yg":0,"p":0})
+                      puan[lig] = p
+                  kral[lig] = sk.get(lig, {})
+              degisti.emit()
+              return true
           __SON__
 
-      - name: Arayuz.gd ve Main.gd
+      - name: Arayuz.gd
         run: |
           cat > scripts/Arayuz.gd <<'__SON__'
           class_name Arayuz
           extends RefCounted
 
-          const KREM := Color("#f4efe2")
-          const KOYU := Color("#3d3730")
-          const YESIL := Color("#5fa872")
-          const KIRMIZI := Color("#c9604f")
-          const MAVI := Color("#5b8fb9")
-          const TURUNCU := Color("#e0a04a")
-          const MOR := Color("#8a6fb0")
-          const PANEL_RENK := Color(0.98, 0.96, 0.90, 0.97)
+          static func renkler() -> Dictionary:
+              match Oyun.tema:
+                  1: return {"fon": Color("#f2f3f7"), "panel": Color(1,1,1,0.96), "yazi": Color("#1c1c28"), "soluk": Color("#6b6b7b"), "vurgu": Color("#6B3FE7"), "kart": Color("#ffffff")}
+                  2: return {"fon": Color("#0a0a0f"), "panel": Color(0.11,0.11,0.14,0.97), "yazi": Color("#f2f2f7"), "soluk": Color("#9a9aa8"), "vurgu": Color("#C9A227"), "kart": Color("#17171f")}
+                  _: return {"fon": Color("#1a0f3d"), "panel": Color(0.20,0.12,0.42,0.94), "yazi": Color("#f4f0ff"), "soluk": Color("#b8a8e8"), "vurgu": Color("#9d6bff"), "kart": Color(0.26,0.16,0.52,0.95)}
 
-          static func etiket(metin: String, boyut: int = 24, renk: Color = KOYU) -> Label:
-              var l := Label.new()
-              l.text = metin
-              l.add_theme_font_size_override("font_size", boyut)
-              l.add_theme_color_override("font_color", renk)
+          static func fon_rengi() -> Color:
+              var r := renkler()
+              match Oyun.arkaplan:
+                  1: return r["fon"].darkened(0.12)
+                  2: return Color("#0d2818") if Oyun.tema != 2 else Color("#07140d")
+                  _: return r["fon"]
+
+          static func etiket(t: String, b: int = 22, renk = null) -> Label:
+              var r := renkler()
+              var l := Label.new(); l.text = t
+              l.add_theme_font_size_override("font_size", b)
+              l.add_theme_color_override("font_color", renk if renk != null else r["yazi"])
               return l
 
-          static func baslik(metin: String, boyut: int = 48) -> Label:
-              var l := etiket(metin, boyut)
+          static func baslik(t: String, b: int = 30) -> Label:
+              var l := etiket(t, b)
               l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
               return l
 
-          static func buton(metin: String, boyut: int = 26, renk: Color = TURUNCU) -> Button:
-              var b := Button.new()
-              b.text = metin
-              b.add_theme_font_size_override("font_size", boyut)
-              b.custom_minimum_size = Vector2(160, 62)
-              for durum in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-                  b.add_theme_color_override(durum, Color.WHITE)
-              for durum in ["normal", "hover", "pressed", "disabled", "focus"]:
+          static func buton(t: String, b: int = 22, renk = null) -> Button:
+              var r := renkler()
+              var bt := Button.new(); bt.text = t
+              bt.add_theme_font_size_override("font_size", b)
+              bt.custom_minimum_size = Vector2(0, 54)
+              var ana_renk: Color = renk if renk != null else r["vurgu"]
+              for d in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_disabled_color"]:
+                  bt.add_theme_color_override(d, Color.WHITE)
+              for d in ["normal","hover","pressed","focus","disabled"]:
                   var sb := StyleBoxFlat.new()
-                  var r: Color = renk
-                  if durum == "hover":
-                      r = renk.lightened(0.10)
-                  elif durum == "pressed":
-                      r = renk.darkened(0.15)
-                  elif durum == "disabled":
-                      r = renk.darkened(0.35)
-                  sb.bg_color = r
-                  sb.set_corner_radius_all(16)
-                  sb.set_content_margin_all(10)
-                  b.add_theme_stylebox_override(durum, sb)
-              return b
+                  var c: Color = ana_renk
+                  if d == "hover": c = ana_renk.lightened(0.12)
+                  elif d == "pressed": c = ana_renk.darkened(0.15)
+                  elif d == "disabled": c = ana_renk.darkened(0.4)
+                  sb.bg_color = c; sb.set_corner_radius_all(14); sb.set_content_margin_all(10)
+                  bt.add_theme_stylebox_override(d, sb)
+              return bt
 
-          static func panel(renk: Color = PANEL_RENK, kose: int = 20) -> PanelContainer:
+          static func panel(renk = null, kose: int = 16) -> PanelContainer:
+              var r := renkler()
               var p := PanelContainer.new()
               var sb := StyleBoxFlat.new()
-              sb.bg_color = renk
-              sb.set_corner_radius_all(kose)
-              sb.set_content_margin_all(18)
+              sb.bg_color = renk if renk != null else r["panel"]
+              sb.set_corner_radius_all(kose); sb.set_content_margin_all(14)
               p.add_theme_stylebox_override("panel", sb)
               return p
 
-          static func cubuk(oran: float, renk: Color, genislik: float = 42.0, yukseklik: float = 160.0) -> Control:
-              var tutucu := Control.new()
-              tutucu.custom_minimum_size = Vector2(genislik, yukseklik)
-              var kutu := ColorRect.new()
-              kutu.color = renk
-              var h: float = clampf(oran, 0.02, 1.0) * yukseklik
-              kutu.position = Vector2(0, yukseklik - h)
-              kutu.size = Vector2(genislik, h)
-              tutucu.add_child(kutu)
-              return tutucu
+          static func arma(ad: String, renk: Color, boyut: int = 44) -> Control:
+              var p := PanelContainer.new()
+              p.custom_minimum_size = Vector2(boyut, boyut)
+              var sb := StyleBoxFlat.new()
+              sb.bg_color = renk
+              sb.set_corner_radius_all(int(boyut * 0.22))
+              sb.border_width_bottom = 3; sb.border_color = renk.lightened(0.3)
+              p.add_theme_stylebox_override("panel", sb)
+              var bas := ""
+              for kel in ad.split(" "):
+                  if kel.length() > 0 and bas.length() < 3:
+                      bas += kel[0].to_upper()
+              var l := Label.new(); l.text = bas
+              l.add_theme_font_size_override("font_size", int(boyut * 0.38))
+              l.add_theme_color_override("font_color", Color.WHITE if renk.get_luminance() < 0.6 else Color("#111111"))
+              l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+              l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+              p.add_child(l)
+              return p
 
-          static func ortala(icerik: Control) -> CenterContainer:
-              var c := CenterContainer.new()
-              c.set_anchors_preset(Control.PRESET_FULL_RECT)
-              c.add_child(icerik)
-              return c
+          static func kaydirma(icerik: Control) -> ScrollContainer:
+              var s := ScrollContainer.new()
+              s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+              s.set_anchors_preset(Control.PRESET_FULL_RECT)
+              icerik.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+              s.add_child(icerik)
+              return s
           __SON__
+
+      - name: Main.gd
+        run: |
           cat > scripts/Main.gd <<'__SON__'
           extends Node
 
-          var arayuz_katmani: CanvasLayer
-          var dunya: Node3D = null
+          var kat: CanvasLayer
+          var fon: ColorRect
 
           func _ready() -> void:
               Oyun.ana = self
-              var kat := CanvasLayer.new()
-              kat.layer = -1
-              var fon := ColorRect.new()
-              fon.color = Arayuz.KREM
+              fon = ColorRect.new()
               fon.set_anchors_preset(Control.PRESET_FULL_RECT)
-              kat.add_child(fon)
-              add_child(kat)
-              arayuz_katmani = CanvasLayer.new()
-              arayuz_katmani.layer = 1
-              add_child(arayuz_katmani)
-              menuye_don()
+              var fk := CanvasLayer.new(); fk.layer = -1
+              fk.add_child(fon); add_child(fk)
+              kat = CanvasLayer.new(); kat.layer = 1; add_child(kat)
+              Oyun.degisti.connect(_fon_guncelle)
+              _fon_guncelle()
+              menu()
+
+          func _fon_guncelle() -> void:
+              fon.color = Arayuz.fon_rengi()
 
           func _notification(what: int) -> void:
               if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
-                  Oyun.kaydet()
+                  if Oyun.kendi_lig != "":
+                      Oyun.kaydet()
 
-          func ekran_ac(ekran: Control) -> void:
-              for c in arayuz_katmani.get_children():
+          func ac(ekran: Control) -> void:
+              for c in kat.get_children():
                   c.queue_free()
               ekran.set_anchors_preset(Control.PRESET_FULL_RECT)
-              arayuz_katmani.add_child(ekran)
+              kat.add_child(ekran)
+              _fon_guncelle()
 
-          func dunyayi_kur() -> void:
-              if dunya != null and is_instance_valid(dunya):
-                  return
-              dunya = load("res://scripts/Market3B.gd").new()
-              add_child(dunya)
+          func menu() -> void:
+              ac(load("res://scripts/Menu.gd").new())
 
-          func dunyayi_kaldir() -> void:
-              if dunya != null and is_instance_valid(dunya):
-                  dunya.queue_free()
-              dunya = null
+          func kurulum() -> void:
+              ac(load("res://scripts/Kurulum.gd").new())
 
-          func menuye_don() -> void:
-              dunyayi_kaldir()
-              ekran_ac(load("res://scripts/AnaMenu.gd").new())
+          func panel() -> void:
+              ac(load("res://scripts/Panel.gd").new())
 
-          func oyunu_baslat() -> void:
-              dunyayi_kur()
-              ekran_ac(load("res://scripts/OyunEkrani.gd").new())
-
-          func gun_sonunu_goster(rapor: Dictionary) -> void:
-              var ekran = load("res://scripts/GunSonu.gd").new()
-              ekran.rapor = rapor
-              ekran_ac(ekran)
+          func mac_sonucu(r: Dictionary) -> void:
+              var e = load("res://scripts/MacSonuc.gd").new()
+              e.rapor = r
+              ac(e)
           __SON__
 
-      - name: Market3B.gd
+      - name: Menu.gd
         run: |
-          cat > scripts/Market3B.gd <<'__SON__'
-          extends Node3D
-
-          var _urun_kutulari: Dictionary = {}
-          var _musteriler: Array = []
-
-          func _ready() -> void:
-              _ortam_kur()
-              _kutu(Vector3(16, 0.3, 12), Vector3(0, -0.15, 0), Color("#e9e2d0"))
-              _kutu(Vector3(16, 3.2, 0.3), Vector3(0, 1.6, -6), Color("#f6f1e4"))
-              _kutu(Vector3(0.3, 3.2, 12), Vector3(-8, 1.6, 0), Color("#f6f1e4"))
-              _raflari_kur()
-              _kutu(Vector3(2.2, 0.9, 1.0), Vector3(5.6, 0.45, 3.6), Color("#8fb3c9"))
-              _kutu(Vector3(0.7, 0.4, 0.5), Vector3(5.6, 1.1, 3.6), Color("#6a8ea3"))
-              _musterileri_kur(4)
-              Oyun.durum_degisti.connect(_gorseli_guncelle)
-              _gorseli_guncelle()
-
-          func _mat(renk: Color) -> StandardMaterial3D:
-              var m := StandardMaterial3D.new()
-              m.albedo_color = renk
-              m.roughness = 0.95
-              return m
-
-          func _kutu(boyut: Vector3, konum: Vector3, renk: Color) -> MeshInstance3D:
-              var mi := MeshInstance3D.new()
-              var bm := BoxMesh.new()
-              bm.size = boyut
-              mi.mesh = bm
-              mi.position = konum
-              mi.material_override = _mat(renk)
-              add_child(mi)
-              return mi
-
-          func _ortam_kur() -> void:
-              var ortam := WorldEnvironment.new()
-              var env := Environment.new()
-              env.background_mode = Environment.BG_COLOR
-              env.background_color = Color("#f4efe2")
-              env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-              env.ambient_light_color = Color("#fff3e0")
-              env.ambient_light_energy = 0.55
-              ortam.environment = env
-              add_child(ortam)
-              var isik := DirectionalLight3D.new()
-              isik.rotation_degrees = Vector3(-52, -38, 0)
-              isik.light_energy = 1.1
-              isik.shadow_enabled = true
-              add_child(isik)
-              var kamera := Camera3D.new()
-              kamera.projection = Camera3D.PROJECTION_ORTHOGONAL
-              kamera.size = 17.0
-              kamera.position = Vector3(13, 13, 13)
-              kamera.rotation_degrees = Vector3(-35.264, 45, 0)
-              add_child(kamera)
-              kamera.current = true
-
-          func _raflari_kur() -> void:
-              var x_konum := [-5.0, -1.0, 3.0]
-              var i: int = 0
-              for anahtar in Oyun.SIRA:
-                  var sutun: int = i % 3
-                  var satir: int = 0 if i < 3 else 1
-                  var temel := Vector3(x_konum[sutun], 0, -2.0 + float(satir) * 4.0)
-                  var raf := Color("#c49a6c")
-                  _kutu(Vector3(2.6, 0.25, 1.1), temel + Vector3(0, 0.5, 0), raf)
-                  _kutu(Vector3(2.6, 0.25, 1.1), temel + Vector3(0, 1.2, 0), raf)
-                  _kutu(Vector3(0.18, 1.5, 1.1), temel + Vector3(-1.25, 0.75, 0), raf.darkened(0.15))
-                  _kutu(Vector3(0.18, 1.5, 1.1), temel + Vector3(1.25, 0.75, 0), raf.darkened(0.15))
-                  var renk := Color(str(Oyun.URUNLER[anahtar]["renk"]))
-                  var liste: Array = []
-                  for yuva in range(8):
-                      var ofset_x: float = -0.9 + float(yuva % 4) * 0.6
-                      var y: float = 0.78 if yuva < 4 else 1.48
-                      liste.append(_kutu(Vector3(0.42, 0.3, 0.42), temel + Vector3(ofset_x, y, 0), renk))
-                  _urun_kutulari[anahtar] = liste
-                  i += 1
-
-          func _musterileri_kur(sayi: int) -> void:
-              for i in range(sayi):
-                  var m := Node3D.new()
-                  add_child(m)
-                  var govde := MeshInstance3D.new()
-                  var kapsul := CapsuleMesh.new()
-                  kapsul.radius = 0.22
-                  kapsul.height = 0.9
-                  govde.mesh = kapsul
-                  govde.position = Vector3(0, 0.45, 0)
-                  govde.material_override = _mat(Color.from_hsv(randf(), 0.35, 0.9))
-                  m.add_child(govde)
-                  var kafa := MeshInstance3D.new()
-                  var kure := SphereMesh.new()
-                  kure.radius = 0.17
-                  kure.height = 0.34
-                  kafa.mesh = kure
-                  kafa.position = Vector3(0, 1.05, 0)
-                  kafa.material_override = _mat(Color("#e8c39e"))
-                  m.add_child(kafa)
-                  m.position = Vector3(randf_range(-6, 6), 0, randf_range(-4, 4))
-                  _musteriler.append({"dugum": m, "hedef": _rastgele_hedef(), "hiz": randf_range(1.1, 1.9)})
-
-          func _rastgele_hedef() -> Vector3:
-              return Vector3(randf_range(-6.5, 6.0), 0, randf_range(-4.5, 4.5))
-
-          func _process(delta: float) -> void:
-              for m in _musteriler:
-                  var dugum: Node3D = m["dugum"]
-                  var yon: Vector3 = m["hedef"] - dugum.position
-                  if yon.length() < 0.25:
-                      m["hedef"] = _rastgele_hedef()
-                      continue
-                  dugum.position += yon.normalized() * float(m["hiz"]) * delta
-                  dugum.rotation.y = lerp_angle(dugum.rotation.y, atan2(yon.x, yon.z), delta * 6.0)
-
-          func _gorseli_guncelle() -> void:
-              for anahtar in Oyun.SIRA:
-                  if not _urun_kutulari.has(anahtar):
-                      continue
-                  var adet_sayi: int = int(Oyun.stok.get(anahtar, 0))
-                  var gorunur: int = clampi(int(ceil(float(adet_sayi) / 6.0)), 0, 8)
-                  var liste: Array = _urun_kutulari[anahtar]
-                  for k in range(liste.size()):
-                      liste[k].visible = k < gorunur
-          __SON__
-
-      - name: AnaMenu.gd
-        run: |
-          cat > scripts/AnaMenu.gd <<'__SON__'
+          cat > scripts/Menu.gd <<'__SON__'
           extends Control
 
           func _ready() -> void:
-              var kutu := VBoxContainer.new()
-              kutu.add_theme_constant_override("separation", 14)
-              kutu.custom_minimum_size = Vector2(420, 0)
-              add_child(Arayuz.ortala(kutu))
-              kutu.add_child(Arayuz.baslik(Metin.YAZI["oyun_adi"], 54))
-              kutu.add_child(Arayuz.baslik(Metin.YAZI["alt_baslik"], 20))
-              var b_yeni := Arayuz.buton(Metin.YAZI["yeni_oyun"], 28, Arayuz.YESIL)
-              b_yeni.pressed.connect(_zorluk_sor)
-              kutu.add_child(b_yeni)
-              var b_devam := Arayuz.buton(Metin.YAZI["devam_et"], 28, Arayuz.MAVI)
-              b_devam.disabled = not Oyun.kayit_var()
-              b_devam.pressed.connect(_devam)
-              kutu.add_child(b_devam)
-              var b_nasil := Arayuz.buton(Metin.YAZI["nasil_oynanir"], 28, Arayuz.TURUNCU)
-              b_nasil.pressed.connect(_nasil_oynanir)
-              kutu.add_child(b_nasil)
-              var b_cikis := Arayuz.buton(Metin.YAZI["cikis"], 28, Arayuz.KIRMIZI)
-              b_cikis.pressed.connect(get_tree().quit)
-              kutu.add_child(b_cikis)
+              var r := Arayuz.renkler()
+              var orta := CenterContainer.new()
+              orta.set_anchors_preset(Control.PRESET_FULL_RECT)
+              add_child(orta)
+              var v := VBoxContainer.new()
+              v.add_theme_constant_override("separation", 14)
+              v.custom_minimum_size = Vector2(560, 0)
+              orta.add_child(v)
+
+              v.add_child(Arayuz.baslik("TEKNİK DİREKTÖR", 46))
+              var alt := Arayuz.baslik("2025-2026 Sezonu", 22)
+              alt.add_theme_color_override("font_color", r["soluk"])
+              v.add_child(alt)
+              var bos := Control.new(); bos.custom_minimum_size = Vector2(0, 20)
+              v.add_child(bos)
+
+              var dev := Arayuz.buton("DEVAM ET", 26)
+              dev.disabled = not Oyun.kayit_var()
+              dev.pressed.connect(_devam)
+              v.add_child(dev)
+
+              var yeni := Arayuz.buton("YENİ KARİYER", 26, r["vurgu"].darkened(0.1))
+              yeni.pressed.connect(Oyun.ana.kurulum)
+              v.add_child(yeni)
+
+              v.add_child(Arayuz.baslik("Tema", 20))
+              var h := HBoxContainer.new()
+              h.add_theme_constant_override("separation", 10)
+              h.alignment = BoxContainer.ALIGNMENT_CENTER
+              v.add_child(h)
+              var temalar := [["MOR", Color("#6B3FE7")], ["BEYAZ", Color("#d8d8e2")], ["SİYAH", Color("#2a2a33")]]
+              for i in range(3):
+                  var b := Arayuz.buton(temalar[i][0], 18, temalar[i][1])
+                  b.custom_minimum_size = Vector2(150, 48)
+                  b.pressed.connect(_tema.bind(i))
+                  h.add_child(b)
+
+              v.add_child(Arayuz.baslik("Arka Plan", 20))
+              var h2 := HBoxContainer.new()
+              h2.add_theme_constant_override("separation", 10)
+              h2.alignment = BoxContainer.ALIGNMENT_CENTER
+              v.add_child(h2)
+              var arkalar := ["DÜZ", "KOYU", "ÇİM"]
+              for i in range(3):
+                  var b2 := Arayuz.buton(arkalar[i], 18, r["vurgu"].darkened(0.2))
+                  b2.custom_minimum_size = Vector2(150, 48)
+                  b2.pressed.connect(_arka.bind(i))
+                  h2.add_child(b2)
+
+              var cik := Arayuz.buton("ÇIKIŞ", 22, Color("#8a3b3b"))
+              cik.pressed.connect(get_tree().quit)
+              v.add_child(cik)
+
+          func _tema(i: int) -> void:
+              Oyun.tema = i
+              if Oyun.kendi_lig != "": Oyun.kaydet()
+              Oyun.ana.menu()
+
+          func _arka(i: int) -> void:
+              Oyun.arkaplan = i
+              if Oyun.kendi_lig != "": Oyun.kaydet()
+              Oyun.ana.menu()
 
           func _devam() -> void:
               if Oyun.yukle():
-                  Oyun.ana.oyunu_baslat()
+                  Oyun.ana.panel()
+          __SON__
 
-          func _kaplama() -> Array:
-              var kaplama := Control.new()
-              kaplama.set_anchors_preset(Control.PRESET_FULL_RECT)
-              var arka := ColorRect.new()
-              arka.color = Color(0, 0, 0, 0.55)
-              arka.set_anchors_preset(Control.PRESET_FULL_RECT)
-              kaplama.add_child(arka)
-              var kart := Arayuz.panel()
-              kaplama.add_child(Arayuz.ortala(kart))
+      - name: Kurulum.gd
+        run: |
+          cat > scripts/Kurulum.gd <<'__SON__'
+          extends Control
+
+          var secim: Array = []
+          var asama: int = 0
+          var secili_lig: String = ""
+
+          func _ready() -> void:
+              _lig_ekrani()
+
+          func _kok() -> VBoxContainer:
+              for c in get_children(): c.queue_free()
+              var m := MarginContainer.new()
+              m.set_anchors_preset(Control.PRESET_FULL_RECT)
+              m.add_theme_constant_override("margin_left", 20)
+              m.add_theme_constant_override("margin_right", 20)
+              m.add_theme_constant_override("margin_top", 24)
+              m.add_theme_constant_override("margin_bottom", 20)
+              add_child(m)
               var v := VBoxContainer.new()
-              v.add_theme_constant_override("separation", 12)
-              kart.add_child(v)
-              add_child(kaplama)
-              return [kaplama, v]
+              v.add_theme_constant_override("separation", 10)
+              m.add_child(v)
+              return v
 
-          func _zorluk_sor() -> void:
-              var k: Array = _kaplama()
-              var v: VBoxContainer = k[1]
-              v.custom_minimum_size = Vector2(420, 0)
-              v.add_child(Arayuz.baslik(Metin.YAZI["zorluk_sec"], 32))
-              for cift in [["kolay", Arayuz.YESIL], ["normal", Arayuz.MAVI], ["zor", Arayuz.KIRMIZI]]:
-                  var b := Arayuz.buton(Metin.YAZI[cift[0]], 26, cift[1])
-                  b.pressed.connect(_baslat.bind(str(cift[0])))
-                  v.add_child(b)
-              var geri := Arayuz.buton(Metin.YAZI["geri"], 22, Arayuz.KOYU)
-              geri.pressed.connect(k[0].queue_free)
+          func _lig_ekrani() -> void:
+              var r := Arayuz.renkler()
+              var v := _kok()
+              v.add_child(Arayuz.baslik("HANGİ LİGLER OYNANSIN?", 28))
+              var bilgi := Arayuz.baslik("Seçtiğin ligler ve takımları oyuna dahil olur", 17)
+              bilgi.add_theme_color_override("font_color", r["soluk"])
+              v.add_child(bilgi)
+
+              var liste := VBoxContainer.new()
+              liste.add_theme_constant_override("separation", 8)
+              liste.size_flags_vertical = Control.SIZE_EXPAND_FILL
+              var kaydir := Arayuz.kaydirma(liste)
+              kaydir.size_flags_vertical = Control.SIZE_EXPAND_FILL
+              v.add_child(kaydir)
+
+              for lig in Veri.LIGLER:
+                  var d = Veri.LIGLER[lig]
+                  var p := Arayuz.panel()
+                  liste.add_child(p)
+                  var h := HBoxContainer.new()
+                  h.add_theme_constant_override("separation", 12)
+                  p.add_child(h)
+                  var cb := CheckBox.new()
+                  cb.button_pressed = lig in secim
+                  cb.add_theme_font_size_override("font_size", 22)
+                  cb.toggled.connect(_lig_degis.bind(str(lig)))
+                  h.add_child(cb)
+                  var sol := VBoxContainer.new()
+                  sol.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+                  h.add_child(sol)
+                  sol.add_child(Arayuz.etiket(str(d["ad"]), 24))
+                  var alt := Arayuz.etiket("%s  •  %d takım  •  Avrupa kotası: %d" % [d["ulke"], d["takimlar"].size(), d["avrupa"]], 16, r["soluk"])
+                  sol.add_child(alt)
+
+              var ileri := Arayuz.buton("DEVAM", 24)
+              ileri.pressed.connect(_lig_onay)
+              v.add_child(ileri)
+              var geri := Arayuz.buton("GERİ", 20, Color("#55556a"))
+              geri.pressed.connect(Oyun.ana.menu)
               v.add_child(geri)
 
-          func _baslat(secim: String) -> void:
-              Oyun.yeni_oyun(secim)
-              Oyun.ana.oyunu_baslat()
-
-          func _nasil_oynanir() -> void:
-              var k: Array = _kaplama()
-              var v: VBoxContainer = k[1]
-              v.add_child(Arayuz.baslik(Metin.YAZI["nasil_oynanir"], 32))
-              var satirlar := [
-                  "7 gün boyunca mahallenin diğer marketiyle yarışıyorsun.",
-                  "Her gün stok al, fiyatını belirle, reklam ver ve dükkânını geliştir.",
-                  "Fiyatın düşükse daha çok satarsın ama kârın azalır.",
-                  "Stok biterse müşteri memnuniyeti düşer. Ekmek ve meyve çabuk bozulur.",
-                  "Soğutucu bozulmayı azaltır, kasa memnuniyeti artırır, raf kapasiteni büyütür.",
-                  "7. günün sonunda toplam kârı yüksek olan kazanır.",
-              ]
-              for s in satirlar:
-                  var l := Arayuz.etiket("•  " + s, 20)
-                  l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-                  l.custom_minimum_size = Vector2(700, 0)
-                  v.add_child(l)
-              var kapat := Arayuz.buton(Metin.YAZI["kapat"], 22, Arayuz.KOYU)
-              kapat.pressed.connect(k[0].queue_free)
-              v.add_child(kapat)
-          __SON__
-
-      - name: OyunEkrani.gd
-        run: |
-          cat > scripts/OyunEkrani.gd <<'__SON__'
-          extends Control
-
-          var _ust_gun: Label
-          var _ust_para: Label
-          var _ust_memnuniyet: Label
-          var _ust_raf: Label
-          var _bildirim: Label
-          var _acik_panel: Control = null
-
-          func _ready() -> void:
-              mouse_filter = Control.MOUSE_FILTER_IGNORE
-              var ust := Arayuz.panel(Color(0.98, 0.96, 0.90, 0.92), 0)
-              ust.set_anchors_preset(Control.PRESET_TOP_WIDE)
-              add_child(ust)
-              var h := HBoxContainer.new()
-              h.add_theme_constant_override("separation", 28)
-              h.alignment = BoxContainer.ALIGNMENT_CENTER
-              ust.add_child(h)
-              _ust_gun = Arayuz.etiket("", 26)
-              _ust_para = Arayuz.etiket("", 30, Arayuz.YESIL.darkened(0.15))
-              _ust_memnuniyet = Arayuz.etiket("", 22)
-              _ust_raf = Arayuz.etiket("", 22)
-              for l in [_ust_gun, _ust_para, _ust_memnuniyet, _ust_raf]:
-                  h.add_child(l)
-              var menu := Arayuz.buton(Metin.YAZI["menu"], 18, Arayuz.KOYU)
-              menu.custom_minimum_size = Vector2(110, 46)
-              menu.pressed.connect(_menuye)
-              h.add_child(menu)
-              var alt := Arayuz.panel(Color(0.98, 0.96, 0.90, 0.92), 0)
-              alt.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-              alt.grow_vertical = Control.GROW_DIRECTION_BEGIN
-              add_child(alt)
-              var h2 := HBoxContainer.new()
-              h2.add_theme_constant_override("separation", 14)
-              h2.alignment = BoxContainer.ALIGNMENT_CENTER
-              alt.add_child(h2)
-              var tanimlar := [
-                  [Metin.YAZI["stok_al"], Arayuz.MAVI, _panel_stok],
-                  [Metin.YAZI["fiyat"], Arayuz.TURUNCU, _panel_fiyat],
-                  [Metin.YAZI["reklam"], Arayuz.KIRMIZI, _panel_reklam],
-                  [Metin.YAZI["gelistir"], Arayuz.MOR, _panel_gelistir],
-              ]
-              for t in tanimlar:
-                  var b := Arayuz.buton(t[0], 22, t[1])
-                  b.custom_minimum_size = Vector2(170, 66)
-                  b.pressed.connect(t[2])
-                  h2.add_child(b)
-              var bitir := Arayuz.buton(Metin.YAZI["gunu_bitir"], 24, Arayuz.YESIL)
-              bitir.custom_minimum_size = Vector2(220, 66)
-              bitir.pressed.connect(_gunu_bitir)
-              h2.add_child(bitir)
-              _bildirim = Arayuz.etiket("", 24, Arayuz.KIRMIZI)
-              _bildirim.set_anchors_preset(Control.PRESET_TOP_WIDE)
-              _bildirim.position.y = 90
-              _bildirim.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-              add_child(_bildirim)
-              Oyun.durum_degisti.connect(_guncelle)
-              _guncelle()
-
-          func _menuye() -> void:
-              Oyun.kaydet()
-              Oyun.ana.menuye_don()
-
-          func _uyar(metin: String, iyi: bool = false) -> void:
-              _bildirim.text = metin
-              _bildirim.add_theme_color_override("font_color", Arayuz.YESIL if iyi else Arayuz.KIRMIZI)
-              get_tree().create_timer(2.2).timeout.connect(_bildirimi_sil)
-
-          func _bildirimi_sil() -> void:
-              if is_instance_valid(_bildirim):
-                  _bildirim.text = ""
-
-          func _guncelle() -> void:
-              _ust_gun.text = Metin.gun_gostergesi(Oyun.gun, Oyun.TOPLAM_GUN)
-              _ust_para.text = Metin.para(Oyun.para)
-              _ust_memnuniyet.text = Metin.YAZI["memnuniyet"] + ": " + Metin.yuzde(Oyun.memnuniyet)
-              _ust_raf.text = Metin.YAZI["raf_kapasitesi"] + ": " + str(Oyun.toplam_stok()) + " / " + str(Oyun.raf_kapasitesi())
-
-          func _panel_ac(baslik_metni: String) -> VBoxContainer:
-              _panel_kapat()
-              var kaplama := Control.new()
-              kaplama.set_anchors_preset(Control.PRESET_FULL_RECT)
-              add_child(kaplama)
-              _acik_panel = kaplama
-              var arka := ColorRect.new()
-              arka.color = Color(0, 0, 0, 0.45)
-              arka.set_anchors_preset(Control.PRESET_FULL_RECT)
-              kaplama.add_child(arka)
-              var kart := Arayuz.panel()
-              kaplama.add_child(Arayuz.ortala(kart))
-              var v := VBoxContainer.new()
-              v.add_theme_constant_override("separation", 10)
-              kart.add_child(v)
-              v.add_child(Arayuz.baslik(baslik_metni, 32))
-              v.add_child(HSeparator.new())
-              move_child(_bildirim, -1)
-              return v
-
-          func _panel_kapat() -> void:
-              if _acik_panel != null and is_instance_valid(_acik_panel):
-                  _acik_panel.queue_free()
-              _acik_panel = null
-
-          func _kapat_butonu(v: VBoxContainer) -> void:
-              var b := Arayuz.buton(Metin.YAZI["kapat"], 22, Arayuz.KOYU)
-              b.pressed.connect(_panel_kapat)
-              v.add_child(b)
-
-          func _panel_stok() -> void:
-              var v := _panel_ac(Metin.YAZI["stok_al"])
-              for anahtar in Oyun.SIRA:
-                  var u: Dictionary = Oyun.URUNLER[anahtar]
-                  var h := HBoxContainer.new()
-                  h.add_theme_constant_override("separation", 12)
-                  v.add_child(h)
-                  var ad := Arayuz.etiket(str(u["ad"]), 22)
-                  ad.custom_minimum_size = Vector2(190, 0)
-                  h.add_child(ad)
-                  var bilgi := Arayuz.etiket("Stok: " + str(Oyun.stok[anahtar]) + "   Alış: " + Metin.para(float(u["maliyet"])), 20)
-                  bilgi.custom_minimum_size = Vector2(260, 0)
-                  h.add_child(bilgi)
-                  for adet_sayi in [10, 25, 50]:
-                      var b := Arayuz.buton("+" + str(adet_sayi), 20, Arayuz.MAVI)
-                      b.custom_minimum_size = Vector2(96, 50)
-                      b.pressed.connect(_stok_al.bind(str(anahtar), int(adet_sayi)))
-                      h.add_child(b)
-              _kapat_butonu(v)
-
-          func _stok_al(anahtar: String, adet_sayi: int) -> void:
-              var hata: String = Oyun.stok_al(anahtar, adet_sayi)
-              _panel_stok()
-              if hata == "":
-                  _uyar(Metin.YAZI["satin_alindi"], true)
+          func _lig_degis(acik: bool, lig: String) -> void:
+              if acik:
+                  if not lig in secim: secim.append(lig)
               else:
-                  _uyar(hata)
+                  secim.erase(lig)
 
-          func _panel_fiyat() -> void:
-              var v := _panel_ac(Metin.YAZI["fiyat"])
-              for anahtar in Oyun.SIRA:
-                  var u: Dictionary = Oyun.URUNLER[anahtar]
-                  var h := HBoxContainer.new()
-                  h.add_theme_constant_override("separation", 12)
-                  v.add_child(h)
-                  var ad := Arayuz.etiket(str(u["ad"]), 22)
-                  ad.custom_minimum_size = Vector2(180, 0)
-                  h.add_child(ad)
-                  var deger := Arayuz.etiket(Metin.para(float(Oyun.fiyat[anahtar])), 22, Arayuz.YESIL.darkened(0.2))
-                  deger.custom_minimum_size = Vector2(110, 0)
-                  h.add_child(deger)
-                  var kaydirici := HSlider.new()
-                  kaydirici.min_value = float(u["maliyet"]) * 1.02
-                  kaydirici.max_value = float(u["onerilen"]) * 2.0
-                  kaydirici.step = 0.5
-                  kaydirici.value = float(Oyun.fiyat[anahtar])
-                  kaydirici.custom_minimum_size = Vector2(320, 44)
-                  kaydirici.value_changed.connect(_fiyat_degisti.bind(str(anahtar), deger))
-                  h.add_child(kaydirici)
-                  var rakip_fiyat: float = float(Oyun.rakip.fiyat.get(anahtar, u["onerilen"]))
-                  h.add_child(Arayuz.etiket("Rakip: " + Metin.para(rakip_fiyat), 19, Arayuz.KIRMIZI))
-              _kapat_butonu(v)
+          func _lig_onay() -> void:
+              if secim.is_empty():
+                  return
+              _takim_lig_ekrani()
 
-          func _fiyat_degisti(yeni: float, anahtar: String, deger: Label) -> void:
-              Oyun.fiyat_belirle(anahtar, yeni)
-              deger.text = Metin.para(yeni)
+          func _takim_lig_ekrani() -> void:
+              var v := _kok()
+              v.add_child(Arayuz.baslik("HANGİ LİGDE ÇALIŞACAKSIN?", 28))
+              var liste := VBoxContainer.new()
+              liste.add_theme_constant_override("separation", 8)
+              var kaydir := Arayuz.kaydirma(liste)
+              kaydir.size_flags_vertical = Control.SIZE_EXPAND_FILL
+              v.add_child(kaydir)
+              for lig in secim:
+                  var b := Arayuz.buton(str(Veri.LIGLER[lig]["ad"]), 24)
+                  b.pressed.connect(_takim_ekrani.bind(str(lig)))
+                  liste.add_child(b)
+              var geri := Arayuz.buton("GERİ", 20, Color("#55556a"))
+              geri.pressed.connect(_lig_ekrani)
+              v.add_child(geri)
 
-          func _panel_reklam() -> void:
-              var v := _panel_ac(Metin.YAZI["reklam"])
-              v.add_child(Arayuz.etiket("Reklam, bugün gelen müşteri sayısını artırır. Ücreti gün sonunda ödenir.", 20))
-              for i in range(3):
-                  var secili: bool = Oyun.reklam_seviye == i
-                  var metin: String = Oyun.REKLAM_AD[i] + "   " + Metin.para(float(Oyun.REKLAM_TUTAR[i])) + "   (+" + Metin.yuzde(Oyun.REKLAM_ETKI[i]) + " müşteri)"
-                  var b := Arayuz.buton(metin, 21, Arayuz.YESIL if secili else Arayuz.TURUNCU)
-                  b.custom_minimum_size = Vector2(640, 58)
-                  b.pressed.connect(_reklam_sec.bind(i))
-                  v.add_child(b)
-              _kapat_butonu(v)
-
-          func _reklam_sec(seviye: int) -> void:
-              Oyun.reklam_sec(seviye)
-              _panel_reklam()
-
-          func _panel_gelistir() -> void:
-              var v := _panel_ac(Metin.YAZI["gelistir"])
-              var tanimlar := [
-                  ["raf", "Raf", "Daha fazla ürün stoklarsın."],
-                  ["kasa", "Kasa", "Sıra kısalır, memnuniyet artar."],
-                  ["sogutucu", "Soğutucu", "Ekmek, süt ve meyve daha az bozulur."],
-              ]
-              for t in tanimlar:
-                  var tur: String = t[0]
-                  var h := HBoxContainer.new()
-                  h.add_theme_constant_override("separation", 14)
-                  v.add_child(h)
-                  var ad := Arayuz.etiket(str(t[1]) + "  (Seviye " + str(Oyun.gelistirme[tur]) + "/2)", 22)
-                  ad.custom_minimum_size = Vector2(240, 0)
-                  h.add_child(ad)
-                  var aciklama := Arayuz.etiket(str(t[2]), 19)
-                  aciklama.custom_minimum_size = Vector2(340, 0)
-                  h.add_child(aciklama)
-                  var tutar: int = Oyun.gelistirme_maliyeti(tur)
-                  var b: Button
-                  if tutar < 0:
-                      b = Arayuz.buton(Metin.YAZI["en_ust_seviye"], 20, Arayuz.KOYU)
-                      b.disabled = true
-                  else:
-                      b = Arayuz.buton(Metin.YAZI["satin_al"] + "  " + Metin.para(float(tutar)), 20, Arayuz.MOR)
-                      b.pressed.connect(_gelistir.bind(tur))
-                  b.custom_minimum_size = Vector2(220, 56)
-                  h.add_child(b)
-              _kapat_butonu(v)
-
-          func _gelistir(tur: String) -> void:
-              var hata: String = Oyun.gelistir(tur)
-              _panel_gelistir()
-              if hata == "":
-                  _uyar(Metin.YAZI["gelistirme_yapildi"], true)
-              else:
-                  _uyar(hata)
-
-          func _gunu_bitir() -> void:
-              _panel_kapat()
-              var rapor: Dictionary = Oyun.gunu_bitir()
-              Oyun.ana.gun_sonunu_goster(rapor)
-          __SON__
-
-      - name: GunSonu.gd
-        run: |
-          cat > scripts/GunSonu.gd <<'__SON__'
-          extends Control
-
-          var rapor: Dictionary = {}
-
-          func _ready() -> void:
-              var arka := ColorRect.new()
-              arka.color = Color(0, 0, 0, 0.5)
-              arka.set_anchors_preset(Control.PRESET_FULL_RECT)
-              add_child(arka)
-              var kart := Arayuz.panel()
-              add_child(Arayuz.ortala(kart))
-              var kok := VBoxContainer.new()
-              kok.add_theme_constant_override("separation", 12)
-              kart.add_child(kok)
-              kok.add_child(Arayuz.baslik(Metin.gun_sonu_basligi(int(rapor.get("gun", 1))), 38))
-              kok.add_child(HSeparator.new())
-              var govde := HBoxContainer.new()
-              govde.add_theme_constant_override("separation", 30)
-              kok.add_child(govde)
-              govde.add_child(_tablo())
-              govde.add_child(_grafik())
-              kok.add_child(HSeparator.new())
-              if bool(rapor.get("son_gun", false)):
-                  kok.add_child(_oyun_sonu_satiri())
-                  var b := Arayuz.buton(Metin.YAZI["menuye_don"], 26, Arayuz.MAVI)
-                  b.pressed.connect(Oyun.ana.menuye_don)
-                  kok.add_child(b)
-              else:
-                  var b := Arayuz.buton(Metin.YAZI["sonraki_gun"], 28, Arayuz.YESIL)
-                  b.custom_minimum_size = Vector2(320, 64)
-                  b.pressed.connect(Oyun.ana.oyunu_baslat)
-                  kok.add_child(b)
-
-          func _satir(v: VBoxContainer, sol_metin: String, sag_metin: String, renk: Color = Arayuz.KOYU) -> void:
-              var h := HBoxContainer.new()
-              h.add_theme_constant_override("separation", 18)
-              var sol := Arayuz.etiket(sol_metin, 22)
-              sol.custom_minimum_size = Vector2(250, 0)
-              var sag := Arayuz.etiket(sag_metin, 24, renk)
-              sag.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-              sag.custom_minimum_size = Vector2(150, 0)
-              h.add_child(sol)
-              h.add_child(sag)
-              v.add_child(h)
-
-          func _tablo() -> Control:
-              var v := VBoxContainer.new()
-              v.add_theme_constant_override("separation", 8)
-              var net: float = float(rapor.get("net", 0.0))
-              _satir(v, Metin.YAZI["satis_geliri"] + ":", Metin.para(float(rapor.get("gelir", 0.0))), Arayuz.YESIL.darkened(0.15))
-              _satir(v, Metin.YAZI["stok_gideri"] + ":", Metin.para(float(rapor.get("stok_gideri", 0.0))), Arayuz.KIRMIZI)
-              _satir(v, Metin.YAZI["reklam_gideri"] + ":", Metin.para(float(rapor.get("reklam_gideri", 0.0))), Arayuz.KIRMIZI)
-              _satir(v, Metin.YAZI["bozulan_urun"] + ":", Metin.para(float(rapor.get("bozulan", 0.0))), Arayuz.KIRMIZI)
-              v.add_child(HSeparator.new())
-              _satir(v, Metin.YAZI["net_kar"] + ":", Metin.para(net), Arayuz.YESIL.darkened(0.15) if net >= 0.0 else Arayuz.KIRMIZI)
-              _satir(v, Metin.YAZI["musteri_sayisi"] + ":", Metin.adet(int(rapor.get("musteri", 0)), "kişi"))
-              _satir(v, Metin.YAZI["memnuniyet"] + ":", Metin.yuzde(float(rapor.get("memnuniyet", 0.0))))
-              return v
-
-          func _sutun(oran: float, renk: Color, ad: String, deger: float) -> VBoxContainer:
-              var s := VBoxContainer.new()
-              s.alignment = BoxContainer.ALIGNMENT_END
-              s.add_child(Arayuz.cubuk(oran, renk))
-              var l := Arayuz.etiket(ad, 20, renk)
-              l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-              s.add_child(l)
-              s.add_child(Arayuz.etiket(Metin.para(deger), 19))
-              return s
-
-          func _grafik() -> Control:
-              var v := VBoxContainer.new()
-              v.add_theme_constant_override("separation", 10)
-              v.alignment = BoxContainer.ALIGNMENT_CENTER
-              var b := Arayuz.etiket(Metin.YAZI["kar_karsilastirmasi"], 22)
-              b.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-              v.add_child(b)
-              var benim: float = float(rapor.get("toplam_kar", 0.0))
-              var onun: float = float(rapor.get("rakip_toplam_kar", 0.0))
-              var en_buyuk: float = maxf(1.0, maxf(absf(benim), absf(onun)))
-              var h := HBoxContainer.new()
-              h.add_theme_constant_override("separation", 48)
-              h.alignment = BoxContainer.ALIGNMENT_CENTER
-              v.add_child(h)
-              h.add_child(_sutun(absf(benim) / en_buyuk, Arayuz.MAVI, Metin.YAZI["sen"], benim))
-              h.add_child(_sutun(absf(onun) / en_buyuk, Arayuz.KIRMIZI, Metin.YAZI["rakip"], onun))
-              return v
-
-          func _oyun_sonu_satiri() -> Control:
-              var benim: float = float(rapor.get("toplam_kar", 0.0))
-              var onun: float = float(rapor.get("rakip_toplam_kar", 0.0))
-              var metin: String = Metin.YAZI["berabere"]
-              var renk: Color = Arayuz.KOYU
-              if benim > onun + 10.0:
-                  metin = Metin.YAZI["kazandin"]
-                  renk = Arayuz.YESIL.darkened(0.15)
-              elif onun > benim + 10.0:
-                  metin = Metin.YAZI["kaybettin"]
-                  renk = Arayuz.KIRMIZI
-              var l := Arayuz.baslik(Metin.YAZI["oyun_sonu"] + ": " + metin, 26)
-              l.add_theme_color_override("font_color", renk)
-              return l
-          __SON__
-
-      - name: APK derle
-        run: |
-          mkdir -p ~/.local/share/godot/export_templates ~/.config
-          cp -r /root/.config/godot ~/.config/ 2>/dev/null || true
-          cp -r /root/.local/share/godot/export_templates/* ~/.local/share/godot/export_templates/ 2>/dev/null || true
-          rm -f /tmp/debug.keystore
-          keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android -keystore /tmp/debug.keystore -storepass android -dname "CN=Android Debug,O=Android,C=US" -validity 9999 -deststoretype pkcs12
-          godot --headless --import || true
-          godot --headless --export-debug "Android" build/mahalle-marketi.apk
-          ls -la build
-
-      - name: APK'yi indirilebilir yap
-        uses: actions/upload-artifact@v4
-        with:
-          name: mahalle-marketi-apk
-          path: build/mahalle-marketi.apk
+          func _takim_ekrani(lig: String) -> void:
+              secili_lig = lig
+              var r := Arayuz.renkler()
+              var v := _kok()
+              v.add_child(Arayuz.baslik("TAKIM
